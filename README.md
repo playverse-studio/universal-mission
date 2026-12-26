@@ -101,9 +101,29 @@ RewardTypes.register("HEAL") { json, registries ->
 
 `Missions`로 진행도와 포인트를 다루고, `MissionEvents.COMPLETED`로 완료를 감지합니다.
 
+### 의존성 추가
+
+`build.gradle.kts`
+
+```kotlin
+repositories {
+	maven("https://jitpack.io")
+}
+
+dependencies {
+	modImplementation("com.github.playverse-studio:universal-mission:1.0.0")
+}
+```
+
+`fabric.mod.json`
+
+```json
+"depends": { "universal_mission": "*" }
+```
+
 ## 빌드
 
-단독으로 빌드하려면 `universal-nickname`, `universal-team`, `ModernUI-MC`를 옆 폴더에 받아 두세요.
+관련 모드가 옆 폴더에 있으면 그 소스를 쓰고, 없으면 JitPack 등에서 받습니다.
 
 ```
 ./gradlew build

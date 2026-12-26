@@ -24,8 +24,17 @@ loom {
 	}
 }
 
+// Without the sibling checkouts, as on JitPack, use the published mods.
+val isLocal = gradle.parent != null || gradle.includedBuilds.any { it.name == "universal-nickname" }
+
 repositories {
 	mavenCentral()
+	maven("https://jitpack.io") {
+		content { includeGroup("com.github.playverse-studio") }
+	}
+	maven("https://maven.izzel.io/releases/") {
+		content { includeGroup("icyllis.modernui") }
+	}
 }
 
 dependencies {
@@ -36,17 +45,23 @@ dependencies {
 	modImplementation("net.fabricmc.fabric-api:fabric-api:${providers.gradleProperty("fabric_api_version").get()}")
 	modImplementation("net.fabricmc:fabric-language-kotlin:${providers.gradleProperty("fabric_kotlin_version").get()}")
 
-	implementation("io.github.playverse:universal-nickname") {
-		targetConfiguration = "namedElements"
-		isTransitive = false
-	}
-	implementation("io.github.playverse:universal-team") {
-		targetConfiguration = "namedElements"
-		isTransitive = false
-	}
-	"clientCompileOnly"("icyllis.modernui:ModernUI-Fabric") {
-		targetConfiguration = "namedElements"
-		isTransitive = false
+	if (isLocal) {
+		implementation("io.github.playverse:universal-nickname") {
+			targetConfiguration = "namedElements"
+			isTransitive = false
+		}
+		implementation("io.github.playverse:universal-team") {
+			targetConfiguration = "namedElements"
+			isTransitive = false
+		}
+		"clientCompileOnly"("icyllis.modernui:ModernUI-Fabric") {
+			targetConfiguration = "namedElements"
+			isTransitive = false
+		}
+	} else {
+		modImplementation("com.github.playverse-studio:universal-nickname:${providers.gradleProperty("universal_nickname_version").get()}")
+		modCompileOnly("com.github.playverse-studio:universal-team:${providers.gradleProperty("universal_team_version").get()}")
+		"modClientCompileOnly"("icyllis.modernui:ModernUI-Fabric:${providers.gradleProperty("modernui_version").get()}") { isTransitive = false }
 	}
 	"clientCompileOnly"("dev.icyllis:modernui-core:${providers.gradleProperty("modernui_core_version").get()}") {
 		exclude("org.slf4j")
