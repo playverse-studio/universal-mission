@@ -8,7 +8,9 @@ import net.minecraft.resources.ResourceLocation
 
 data class MissionSnapshot(
     val points: Long,
+    val hasPersonalPoints: Boolean,
     val hasTeams: Boolean,
+    val canEdit: Boolean,
     val team: Team?,
     val missions: List<Entry>,
     val playerRanking: List<Rank>,
@@ -24,6 +26,8 @@ data class MissionSnapshot(
         val isTeam: Boolean,
         val progress: Int,
         val count: Int,
+        val finishedMembers: Int,
+        val members: Int,
         val isRepeatable: Boolean,
         val isCompleted: Boolean,
         val rewards: List<Component>
@@ -38,7 +42,9 @@ data class MissionSnapshot(
 
         private fun write(buf: RegistryFriendlyByteBuf, value: MissionSnapshot) {
             buf.writeVarLong(value.points)
+            buf.writeBoolean(value.hasPersonalPoints)
             buf.writeBoolean(value.hasTeams)
+            buf.writeBoolean(value.canEdit)
             buf.writeBoolean(value.team != null)
             value.team?.let {
                 TEXT.encode(buf, it.name)
@@ -51,6 +57,8 @@ data class MissionSnapshot(
                 buf.writeBoolean(it.isTeam)
                 buf.writeVarInt(it.progress)
                 buf.writeVarInt(it.count)
+                buf.writeVarInt(it.finishedMembers)
+                buf.writeVarInt(it.members)
                 buf.writeBoolean(it.isRepeatable)
                 buf.writeBoolean(it.isCompleted)
                 buf.writeEach(it.rewards) { reward -> TEXT.encode(buf, reward) }
@@ -61,11 +69,14 @@ data class MissionSnapshot(
 
         private fun read(buf: RegistryFriendlyByteBuf) = MissionSnapshot(
             points = buf.readVarLong(),
+            hasPersonalPoints = buf.readBoolean(),
             hasTeams = buf.readBoolean(),
+            canEdit = buf.readBoolean(),
             team = if (buf.readBoolean()) Team(TEXT.decode(buf), buf.readVarLong()) else null,
             missions = buf.readEach {
                 Entry(
                     buf.readResourceLocation(), buf.readUtf(), buf.readUtf(), buf.readBoolean(), buf.readVarInt(), buf.readVarInt(),
+                    buf.readVarInt(), buf.readVarInt(),
                     buf.readBoolean(), buf.readBoolean(), buf.readEach { TEXT.decode(buf) }
                 )
             },

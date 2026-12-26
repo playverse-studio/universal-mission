@@ -54,6 +54,7 @@ internal class MissionFragment(private var snapshot: MissionSnapshot?, private v
 
         val root = FrameLayout(context)
         private val points = context.row()
+        private val edit = context.button(R.style.Widget_Material3_Button_OutlinedButton, I18n.get("universal_mission.edit"), MissionEditor::request)
         private val tabs = TabLayout(context)
         private val pages = FrameLayout(context)
         private val lists = Tab.entries.associateWith { context.column() }
@@ -74,6 +75,10 @@ internal class MissionFragment(private var snapshot: MissionSnapshot?, private v
                 LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f)
             )
             header.addView(points)
+            val params = LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT)
+            params.marginStart = root.dp(8)
+            header.addView(edit, params)
+            edit.visibility = View.GONE
             panel.addView(header, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
             panel.addView(tabs, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
             panel.addView(pages, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
@@ -88,15 +93,16 @@ internal class MissionFragment(private var snapshot: MissionSnapshot?, private v
             loading.isIndeterminate = true
             pages.addView(loading, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.CENTER))
 
-            val params = FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT, Gravity.CENTER)
-            params.setMargins(root.dp(16), root.dp(24), root.dp(16), root.dp(24))
-            root.addView(panel, params)
+            val margins = FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT, Gravity.CENTER)
+            margins.setMargins(root.dp(16), root.dp(24), root.dp(16), root.dp(24))
+            root.addView(panel, margins)
         }
 
         fun show(new: MissionSnapshot) {
             val old = shown
             shown = new
             loading.visibility = View.GONE
+            edit.visibility = if (new.canEdit) View.VISIBLE else View.GONE
             if (old?.hasTeams != new.hasTeams) showTabs(new.hasTeams)
             showPoints(new)
             showMissions(Tab.PERSONAL, new.missions.filter { !it.isTeam }, "universal_mission.empty.missions")
@@ -118,7 +124,7 @@ internal class MissionFragment(private var snapshot: MissionSnapshot?, private v
 
         private fun showPoints(new: MissionSnapshot) {
             points.removeAllViews()
-            points.addView(
+            if (new.hasPersonalPoints) points.addView(
                 context.pill(R.attr.colorSecondaryContainer, R.attr.colorOnSecondaryContainer, I18n.get("universal_mission.points.personal", "%,d".format(new.points)))
             )
             val team = new.team ?: return
@@ -150,7 +156,7 @@ internal class MissionFragment(private var snapshot: MissionSnapshot?, private v
             list.removeAllViews()
             if (new.hasTeams) {
                 showRanking(list, "universal_mission.ranking.team", new.teamRanking, 0)
-                showRanking(list, "universal_mission.ranking.personal", new.playerRanking, 24)
+                if (new.hasPersonalPoints) showRanking(list, "universal_mission.ranking.personal", new.playerRanking, 24)
             } else {
                 showRanking(list, "universal_mission.ranking.personal", new.playerRanking, 0)
             }

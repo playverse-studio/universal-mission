@@ -59,19 +59,21 @@ internal object MissionSync {
 
     private fun snapshot(player: ServerPlayer): MissionSnapshot {
         val self = MissionOwner.Player(player.uuid)
-        val team = if (UniversalMission.hasTeams) TeamSupport.teamOf(player.uuid) else null
+        val team = Missions.teamOf(player.uuid)
         return MissionSnapshot(
             points = Missions.getPoints(self),
+            hasPersonalPoints = Missions.hasPersonalPoints,
             hasTeams = UniversalMission.hasTeams,
+            canEdit = MissionEditing.canEdit(player),
             team = team?.let { MissionSnapshot.Team(TeamSupport.displayName(it.name), Missions.getPoints(it)) },
             missions = Missions.all.mapNotNull { mission ->
-                val owner = (if (mission.scope == MissionScope.TEAM) team else self) ?: return@mapNotNull null
+                val view = MissionView.of(mission, player.uuid) ?: return@mapNotNull null
                 MissionSnapshot.Entry(
-                    mission.id, mission.name, mission.description, mission.scope == MissionScope.TEAM, Missions.getProgress(mission, owner),
-                    mission.count, mission.repeatable, Missions.isCompleted(mission, owner), mission.rewards.mapNotNull { it.describe() }
+                    mission.id, mission.name, mission.description, mission.scope != MissionScope.PERSONAL, view.progress, mission.count,
+                    view.finishedMembers, mission.members, mission.repeatable, view.isCompleted, mission.rewards.mapNotNull { it.describe() }
                 )
             },
-            playerRanking = ranking(MissionScope.PERSONAL, self),
+            playerRanking = if (Missions.hasPersonalPoints) ranking(MissionScope.PERSONAL, self) else emptyList(),
             teamRanking = if (UniversalMission.hasTeams) ranking(MissionScope.TEAM, team) else emptyList()
         )
     }

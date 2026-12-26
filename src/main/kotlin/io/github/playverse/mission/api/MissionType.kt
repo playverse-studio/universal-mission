@@ -1,5 +1,6 @@
 package io.github.playverse.mission.api
 
+import net.minecraft.network.chat.Component
 import java.util.function.Predicate
 
 /**
@@ -30,6 +31,23 @@ interface MissionType<T : Any> {
      */
     fun matcher(target: String): Predicate<T>
 
+    /**
+     * Returns the name of a valid target as shown to players, such as "Oak Log" for `minecraft:oak_log`.
+     *
+     * It is inserted into the translation `universal_mission.objective.<type ID>`, such as "Break %s".
+     */
+    fun describeTarget(target: String): Component = Component.literal(target)
+
+    /** Returns targets that the mission editor can suggest, such as block IDs. Called on the server thread. */
+    fun suggestTargets(): Iterable<String> = emptyList()
+
     /** Called once when the type is registered. Subscribe to game events here. */
     fun listen() {}
+}
+
+/** A mission type that can tell its subjects apart, which allows `"distinct": true` in mission files. */
+interface DistinctMissionType<T : Any> : MissionType<T> {
+
+    /** Returns what makes [subject] different from others, such as the species of a Pokémon. */
+    fun distinctKey(subject: T): String
 }

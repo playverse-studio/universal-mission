@@ -6,6 +6,9 @@ import net.fabricmc.loader.api.FabricLoader
 internal object MissionClient : ClientModInitializer {
 
     override fun onInitializeClient() {
-        if (FabricLoader.getInstance().isModLoaded("modernui")) MissionScreen.register()
+        MissionHud.register()
+        if (!FabricLoader.getInstance().isModLoaded("modernui")) return
+        MissionScreen.register()
+        MissionEditor.register()
     }
 }

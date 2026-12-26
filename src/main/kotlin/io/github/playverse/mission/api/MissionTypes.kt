@@ -1,13 +1,20 @@
 package io.github.playverse.mission.api
 
+import io.github.playverse.mission.type.BiomeVisit
 import io.github.playverse.mission.type.BlockBreak
 import io.github.playverse.mission.type.EntityKill
 import io.github.playverse.mission.type.ItemCraft
+import io.github.playverse.mission.type.LocationVisit
 import io.github.playverse.mission.type.StatIncrease
+import io.github.playverse.mission.type.StructureVisit
+import net.minecraft.core.GlobalPos
+import net.minecraft.core.Holder
 import net.minecraft.resources.ResourceLocation
 import net.minecraft.world.entity.LivingEntity
 import net.minecraft.world.item.Item
+import net.minecraft.world.level.biome.Biome
 import net.minecraft.world.level.block.state.BlockState
+import net.minecraft.world.level.levelgen.structure.Structure
 
 /**
  * The mission types that mission files can use.
@@ -34,6 +41,18 @@ object MissionTypes {
     /** Increasing a vanilla custom statistic, such as `minecraft:fish_caught` or `minecraft:walk_one_cm`. */
     @JvmField
     val STAT: MissionType<ResourceLocation> = register("STAT", StatIncrease)
+
+    /** Entering a biome. Targets are biome IDs or `#tags`. Supports `distinct`. */
+    @JvmField
+    val BIOME_VISIT: MissionType<Holder<Biome>> = register("BIOME_VISIT", BiomeVisit)
+
+    /** Entering a generated structure. Targets are structure IDs or `#tags`. Supports `distinct`. */
+    @JvmField
+    val STRUCTURE_VISIT: MissionType<Holder<Structure>> = register("STRUCTURE_VISIT", StructureVisit)
+
+    /** Coming near a place. Targets are `<dimension> <x> <y> <z> <radius>`. Reported every second, so use a count of 1. */
+    @JvmField
+    val LOCATION_VISIT: MissionType<GlobalPos> = register("LOCATION_VISIT", LocationVisit)
 
     /** The IDs of all registered types. */
     @JvmStatic

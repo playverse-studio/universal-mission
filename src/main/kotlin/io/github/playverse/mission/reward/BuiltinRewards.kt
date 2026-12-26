@@ -35,8 +35,8 @@ internal fun registerBuiltinRewards(register: (String, RewardType) -> Unit) {
     register("POINT") { json, _ ->
         val amount = amount(json).toLong()
         object : Reward {
-            override fun onComplete(owner: MissionOwner) = Missions.addPoints(owner, amount)
-            override fun describe() = Component.literal("포인트 $amount")
+            override fun onComplete(owner: MissionOwner) = Missions.pointOwner(owner)?.let { Missions.addPoints(it, amount) } ?: Unit
+            override fun describe() = Component.literal(if (Missions.hasPersonalPoints) "포인트 $amount" else "팀 포인트 $amount")
         }
     }
 }

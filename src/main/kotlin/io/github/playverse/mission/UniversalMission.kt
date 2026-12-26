@@ -20,6 +20,9 @@ internal object UniversalMission : ModInitializer {
         RewardTypes
         Missions.register()
         MissionSync.register()
+        HudSync.register()
+        Exploration.register()
+        MissionEditing.register()
         if (hasTeams) TeamSupport.register()
         CommandRegistrationCallback.EVENT.register { dispatcher, _, _ -> MissionCommand.register(dispatcher) }
     }

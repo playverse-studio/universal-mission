@@ -2,13 +2,26 @@
 
 개인 미션과 팀 미션을 관리하는 Fabric 모드 (Minecraft 1.21.1)
 
-- 미션은 데이터팩 JSON으로 만들고 `/reload`로 다시 읽습니다.
+- 미션은 게임 안의 에디터나 데이터팩 JSON으로 만듭니다.
+- 개인, 팀 미션 외에 팀원 여러 명이 각각 달성해야 하는 협력 미션을 만들 수 있습니다.
 - 미션 종류와 보상 종류는 다른 모드가 코드로 등록할 수 있습니다.
 - [Universal Nickname](https://github.com/playverse-studio/universal-nickname)과 Fabric Language Kotlin이 필요합니다.
 - [Universal Team](https://github.com/playverse-studio/universal-team)은 선택입니다. 없으면 개인 미션만 작동합니다.
 - [ModernUI](https://github.com/playverse-studio/ModernUI-MC)는 선택입니다. 클라이언트에 있으면 미션 화면을 쓸 수 있고, 없으면 채팅으로 보여줍니다.
 
 ## 미션 만들기
+
+### 에디터
+
+`/missions edit` 또는 미션 화면의 `편집` 버튼으로 엽니다. 관리자(권한 레벨 2)만 쓸 수 있고, 클라이언트에 ModernUI가 필요합니다.
+
+- 저장하면 `/reload` 없이 바로 적용됩니다.
+- `<월드>/universal_mission/missions/<네임스페이스>/<이름>.json`에 저장합니다.
+- 데이터팩 미션을 고치면 그 월드에서만 바뀌고, `원래대로`를 누르면 데이터팩 내용으로 돌아갑니다.
+
+### 데이터팩
+
+`/reload`로 다시 읽습니다.
 
 `data/<네임스페이스>/mission/<이름>.json`
 
@@ -50,6 +63,19 @@
 | `BLOCK_BREAK` | 블록 캐기 (크리에이티브 제외) | `minecraft:diamond_ore`, `#태그` |
 | `ITEM_CRAFT` | 아이템 제작 | `minecraft:bread`, `#태그` |
 | `STAT` | 마인크래프트 통계 증가 | `minecraft:fish_caught`, `minecraft:walk_one_cm` 등 (필수) |
+| `BIOME_VISIT` | 바이옴 방문 | `minecraft:desert`, `#태그` |
+| `STRUCTURE_VISIT` | 구조물 안에 들어가기 | `minecraft:village_plains`, `#태그` |
+| `LOCATION_VISIT` | 좌표 근처 도착 (`count`는 1로) | `minecraft:overworld 100 64 200 16` (차원, 좌표, 반경) |
+
+### 추가 항목
+
+| 항목 | 설명 |
+|---|---|
+| `"scope": "COOP"`, `"members": 3` | 팀원 3명이 각각 `count`만큼 달성하면 팀이 완료. 달성 기록은 당시 팀에 남음 |
+| `"distinct": true` | 같은 대상은 한 번만 셈 (예: 포켓몬 20종). `STAT`, `LOCATION_VISIT`에는 쓸 수 없음 |
+| `"hidden": true` | 진행하기 전까지 보이지 않음 |
+
+`COOP`과 `distinct`는 `repeatable`과 함께 쓸 수 없습니다.
 
 ### 기본 보상 종류
 
@@ -62,6 +88,14 @@
 
 접속하지 않은 팀원은 다음에 접속할 때 받습니다.
 
+완료하면 플레이어 주변에 파티클과 폭죽이 나옵니다. 폭죽은 피해를 주지 않고, 반복 미션은 폭죽 없이 파티클만 나옵니다.
+
+## HUD
+
+화면 오른쪽에 진행 중인 미션을 최대 5개, 화면 높이에 맞는 만큼 보여줍니다. 최근에 진행한 미션이 맨 위에 오고 설명과 보상까지 나옵니다. 나머지는 할 일과 진행도만 나옵니다. 막대 색은 개인 미션이 초록색, 팀 미션이 하늘색입니다. 서버가 스코어보드 사이드바를 쓰면 그 위나 아래로 비켜납니다.
+
+`H` 키로 켜고 끕니다. 키는 조작 설정에서 바꿀 수 있고, 켜고 끈 상태는 다음에 접속해도 유지됩니다. ModernUI가 없어도 작동합니다.
+
 ## 명령어
 
 `/missions` 대신 `/미션`도 쓸 수 있습니다.
@@ -70,6 +104,7 @@
 |---|---|
 | `/missions` | 미션 화면 열기 (`G` 키로도 열림) |
 | `/missions rank` | 개인, 팀 포인트 순위 |
+| `/missions edit` | 미션 에디터 열기 (관리자) |
 | `/missions reset <미션>` | 미션 하나 초기화 (관리자) |
 | `/missions resetall` | 모든 진행도와 포인트 초기화 (관리자) |
 
@@ -98,6 +133,12 @@ RewardTypes.register("HEAL") { json, registries ->
     }
 }
 ```
+
+`MissionType.suggestTargets()`를 구현하면 에디터가 대상을 추천합니다. 종류 이름은 언어 파일의 `universal_mission.type.<ID>`, `universal_mission.reward.<ID>`로 정합니다.
+
+HUD의 할 일 문구는 `universal_mission.objective.<ID>`(예: `"%s 포획하기"`)에 `MissionType.describeTarget()`이 돌려준 대상 이름을 넣어 만듭니다.
+
+`Missions.hasPersonalPoints = false`로 두면 개인 미션의 포인트도 소속 팀에 쌓이고, 개인 포인트와 순위는 보이지 않습니다. `distinct`를 지원하려면 `DistinctMissionType`을 구현합니다.
 
 `Missions`로 진행도와 포인트를 다루고, `MissionEvents.COMPLETED`로 완료를 감지합니다.
 

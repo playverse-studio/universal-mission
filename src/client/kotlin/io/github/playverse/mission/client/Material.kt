@@ -32,6 +32,13 @@ internal fun View.fill(attribute: String, radius: Int) {
     }
 }
 
+internal fun View.outline(radius: Int) {
+    background = ShapeDrawable().apply {
+        setStroke(dp(1), context.color(R.attr.colorOutline))
+        setCornerRadius(dp(radius).toFloat())
+    }
+}
+
 internal fun Context.label(style: ResourceId, color: String, text: CharSequence = "") = TextView(this).also {
     it.setTextAppearance(style)
     it.setTextColor(color(color))

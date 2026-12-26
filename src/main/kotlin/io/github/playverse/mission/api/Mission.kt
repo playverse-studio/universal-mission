@@ -1,18 +1,23 @@
 package io.github.playverse.mission.api
 
+import net.minecraft.network.chat.Component
 import net.minecraft.resources.ResourceLocation
 import java.util.UUID
 import java.util.function.Predicate
 
 /**
- * A mission loaded from `data/<namespace>/mission/<path>.json`.
+ * A mission loaded from `data/<namespace>/mission/<path>.json` or made in the mission editor.
  *
  * @property id the ID taken from the file's location
  * @property name the name shown to players
  * @property description a longer explanation shown to players, or an empty string
  * @property scope who works on the mission
  * @property type the kind of objective
+ * @property objective what players have to do, such as "Break Oak Log". Made from the type and its targets
  * @property count how many times the objective must be met
+ * @property members how many members of a team must each reach [count] in a [MissionScope.COOP] mission, otherwise 0
+ * @property distinct whether the same thing counts only once, such as catching the same species twice
+ * @property hidden whether players see the mission only after making progress
  * @property repeatable whether the mission starts over after being completed
  * @property rewards what completing the mission gives
  */
@@ -22,7 +27,11 @@ class Mission<T : Any> internal constructor(
     val description: String,
     val scope: MissionScope,
     val type: MissionType<T>,
+    val objective: Component,
     val count: Int,
+    val members: Int,
+    val distinct: Boolean,
+    val hidden: Boolean,
     val repeatable: Boolean,
     val rewards: List<Reward>,
     private val matchers: List<Predicate<T>>
@@ -38,7 +47,13 @@ enum class MissionScope {
     PERSONAL,
 
     /** Members of a team share progress. Only available with the Universal Team mod. */
-    TEAM
+    TEAM,
+
+    /**
+     * Members work alone, and the team completes the mission once enough of them have finished. What a member has done
+     * stays with the team they did it for. Only available with the Universal Team mod.
+     */
+    COOP
 }
 
 /** The player or team that holds progress and points. */

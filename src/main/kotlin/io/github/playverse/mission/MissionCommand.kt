@@ -12,6 +12,7 @@ import net.minecraft.commands.Commands.literal
 import net.minecraft.commands.SharedSuggestionProvider
 import net.minecraft.commands.arguments.ResourceLocationArgument
 import net.minecraft.network.chat.Component
+import java.util.UUID
 
 private typealias Context = CommandContext<CommandSourceStack>
 
@@ -25,6 +26,7 @@ internal object MissionCommand {
                 literal(name)
                     .executes(::list)
                     .then(literal("rank").executes(::rank))
+                    .then(literal("edit").requires { it.hasPermission(2) }.executes(::edit))
                     .then(
                         literal("reset").requires { it.hasPermission(2) }.then(
                             argument("mission", ResourceLocationArgument.id())
@@ -41,28 +43,36 @@ internal object MissionCommand {
         if (MissionSync.open(context.source.playerOrException)) return 1
         val player = context.source.playerOrException.uuid
         val personal = MissionOwner.Player(player)
-        val team = if (UniversalMission.hasTeams) TeamSupport.teamOf(player) else null
-        val points = Component.literal("내 포인트: ${Missions.getPoints(personal)}")
-        if (team != null) points.append(" / ").append(TeamSupport.displayName(team.name)).append(" 포인트: ${Missions.getPoints(team)}")
-        context.reply(points)
-        showMissions(context, "개인 미션", MissionScope.PERSONAL, personal)
-        if (team != null) showMissions(context, "팀 미션", MissionScope.TEAM, team)
+        val team = Missions.teamOf(player)
+        if (Missions.hasPersonalPoints) context.reply(Component.literal("내 포인트: ${Missions.getPoints(personal)}"))
+        if (team != null) context.reply(Component.empty().append(TeamSupport.displayName(team.name)).append(" 포인트: ${Missions.getPoints(team)}"))
+        showMissions(context, "개인 미션", MissionScope.PERSONAL, player)
+        if (team != null) {
+            showMissions(context, "팀 미션", MissionScope.TEAM, player)
+            showMissions(context, "협력 미션", MissionScope.COOP, player)
+        }
         return 1
     }
 
-    private fun showMissions(context: Context, title: String, scope: MissionScope, owner: MissionOwner) {
+    private fun showMissions(context: Context, title: String, scope: MissionScope, player: UUID) {
         context.reply(Component.literal("===== $title =====").withStyle(ChatFormatting.GOLD))
-        val missions = Missions.all.filter { it.scope == scope }
-        if (missions.isEmpty()) context.reply(Component.literal("미션이 없습니다."))
-        for (mission in missions) {
-            val done = Missions.isCompleted(mission, owner)
-            val progress = if (done) "완료" else "${Missions.getProgress(mission, owner)}/${mission.count}"
-            context.reply(Component.literal("${mission.name} - $progress").withStyle(if (done) ChatFormatting.GREEN else ChatFormatting.WHITE))
+        val views = Missions.all.filter { it.scope == scope }.mapNotNull { mission -> MissionView.of(mission, player)?.let { mission to it } }
+        if (views.isEmpty()) context.reply(Component.literal("미션이 없습니다."))
+        for ((mission, view) in views) {
+            val members = if (scope == MissionScope.COOP) " (달성 ${view.finishedMembers}/${mission.members}명)" else ""
+            val progress = if (view.isCompleted) "완료" else "${view.progress}/${mission.count}$members"
+            context.reply(Component.literal("${mission.name} - $progress").withStyle(if (view.isCompleted) ChatFormatting.GREEN else ChatFormatting.WHITE))
         }
     }
 
+    private fun edit(context: Context): Int {
+        if (MissionEditing.open(context.source.playerOrException)) return 1
+        context.source.sendFailure(Component.literal("미션 에디터를 쓰려면 클라이언트에 ModernUI가 필요합니다."))
+        return 0
+    }
+
     private fun rank(context: Context): Int {
-        showRanking(context, "개인 순위", MissionScope.PERSONAL)
+        if (Missions.hasPersonalPoints) showRanking(context, "개인 순위", MissionScope.PERSONAL)
         if (UniversalMission.hasTeams) showRanking(context, "팀 순위", MissionScope.TEAM)
         return 1
     }
