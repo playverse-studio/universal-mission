@@ -1,0 +1,22 @@
+pluginManagement {
+	repositories {
+		maven {
+			name = "Fabric"
+			url = uri("https://maven.fabricmc.net/")
+		}
+		mavenCentral()
+		gradlePluginPortal()
+	}
+
+	plugins {
+		id("fabric-loom") version providers.gradleProperty("loom_version")
+	}
+}
+
+rootProject.name = "universal-mission"
+
+if (gradle.parent == null) {
+	listOf("universal-nickname", "universal-team")
+		.filter { file("../$it/settings.gradle.kts").exists() }
+		.forEach { includeBuild("../$it") }
+}
