@@ -27,13 +27,32 @@ internal class MissionFragment(private var snapshot: MissionSnapshot?, private v
         PERSONAL("personal"), TEAM("team"), RANKING("ranking")
     }
 
+    private companion object {
+        const val MIN_WIDTH = 520
+        const val MIN_HEIGHT = 360
+    }
+
     private var ui: Ui? = null
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: DataSet?): View {
-        val ui = Ui(requireContext())
+        val root = FrameLayout(requireContext())
+        showUi(root, Tab.PERSONAL)
+        return root
+    }
+
+    private fun showUi(root: FrameLayout, tab: Tab) {
+        val metrics = root.context.resources.displayMetrics
+        val room = minOf(metrics.widthPixels / MIN_WIDTH.toFloat(), metrics.heightPixels / MIN_HEIGHT.toFloat()) / metrics.density
+        val maxSize = (room * 10).toInt().coerceAtLeast(10) * 10
+        val size = ClientSettings.screenSize.coerceAtMost(maxSize)
+        val ui = Ui(root.context.resized(size), size, tab) { change, shownTab ->
+            ClientSettings.screenSize = (size + change).coerceAtMost(maxSize)
+            root.post { showUi(root, shownTab) }
+        }
         this.ui = ui
         snapshot?.let(ui::show)
-        return ui.root
+        root.removeAllViews()
+        root.addView(ui.root, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
     }
 
     // A paused single-player server would stop sending progress.
@@ -50,7 +69,7 @@ internal class MissionFragment(private var snapshot: MissionSnapshot?, private v
         ui?.show(snapshot)
     }
 
-    private class Ui(private val context: Context) {
+    private class Ui(private val context: Context, size: Int, private var tab: Tab, private val onResize: (change: Int, tab: Tab) -> Unit) {
 
         val root = FrameLayout(context)
         private val points = context.row()
@@ -83,6 +102,14 @@ internal class MissionFragment(private var snapshot: MissionSnapshot?, private v
             panel.addView(tabs, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
             panel.addView(pages, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
 
+            val footer = context.row()
+            footer.gravity = Gravity.CENTER
+            footer.setPadding(0, root.dp(4), 0, 0)
+            footer.addView(sizeButton("−", -ClientSettings.SIZE_STEP))
+            footer.addView(context.label(R.attr.textAppearanceLabelLarge, R.attr.colorOnSurfaceVariant, I18n.get("universal_mission.size", size)))
+            footer.addView(sizeButton("+", ClientSettings.SIZE_STEP))
+            panel.addView(footer, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+
             tabs.setTabMode(TabLayout.MODE_FIXED)
             tabs.setTabGravity(TabLayout.GRAVITY_FILL)
             tabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
@@ -98,6 +125,8 @@ internal class MissionFragment(private var snapshot: MissionSnapshot?, private v
             root.addView(panel, margins)
         }
 
+        private fun sizeButton(text: String, change: Int) = context.button(R.style.Widget_Material3_Button_TextButton, text) { onResize(change, tab) }
+
         fun show(new: MissionSnapshot) {
             val old = shown
             shown = new
@@ -111,16 +140,20 @@ internal class MissionFragment(private var snapshot: MissionSnapshot?, private v
         }
 
         private fun showTabs(hasTeams: Boolean) {
+            val selected = if (tab == Tab.TEAM && !hasTeams) Tab.PERSONAL else tab
             tabs.removeAllTabs()
             for (tab in Tab.entries) {
                 if (tab == Tab.TEAM && !hasTeams) continue
-                tabs.addTab(tabs.newTab().setText(I18n.get("universal_mission.tab.${tab.key}")).setTag(tab), tab == Tab.PERSONAL)
+                tabs.addTab(tabs.newTab().setText(I18n.get("universal_mission.tab.${tab.key}")).setTag(tab), tab == selected)
             }
             tabs.useSansSerif()
-            select(Tab.PERSONAL)
+            select(selected)
         }
 
-        private fun select(tab: Tab) = scrolls.forEach { (key, view) -> view.visibility = if (key == tab) View.VISIBLE else View.GONE }
+        private fun select(tab: Tab) {
+            this.tab = tab
+            scrolls.forEach { (key, view) -> view.visibility = if (key == tab) View.VISIBLE else View.GONE }
+        }
 
         private fun showPoints(new: MissionSnapshot) {
             points.removeAllViews()

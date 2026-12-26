@@ -32,6 +32,7 @@ internal object MissionHud {
 
     private const val MIN_WIDTH = 120
     private const val MAX_WIDTH = 160
+    private const val MAX_SCREEN_SHARE = 0.6F
     private const val MARGIN = 6
     private const val PADDING = 7
     private const val GAP = 10
@@ -57,13 +58,15 @@ internal object MissionHud {
     }
 
     private val toggleKey = KeyMapping("key.universal_mission.hud", InputConstants.KEY_H, "key.categories.universal_mission")
+    private val shrinkKey = KeyMapping("key.universal_mission.hud.shrink", InputConstants.KEY_LBRACKET, "key.categories.universal_mission")
+    private val enlargeKey = KeyMapping("key.universal_mission.hud.enlarge", InputConstants.KEY_RBRACKET, "key.categories.universal_mission")
     private var entries = emptyList<HudPayload.Entry>()
     private var isWatching = false
     private val shownFractions = hashMapOf<Pair<String, Boolean>, Float>()
     private var lastRender = 0L
 
     fun register() {
-        KeyBindingHelper.registerKeyBinding(toggleKey)
+        listOf(toggleKey, shrinkKey, enlargeKey).forEach(KeyBindingHelper::registerKeyBinding)
         ClientTickEvents.END_CLIENT_TICK.register(::tick)
         ClientPlayNetworking.registerGlobalReceiver(HudPayload.TYPE) { payload, _ -> if (isWatching) entries = payload.entries }
         ClientPlayConnectionEvents.JOIN.register { _, _, client -> client.execute(::clear) }
@@ -77,11 +80,22 @@ internal object MissionHud {
             val state = if (ClientSettings.isHudEnabled) "on" else "off"
             client.player?.displayClientMessage(Component.translatable("universal_mission.hud.$state"), true)
         }
+        while (shrinkKey.consumeClick()) resize(client, -ClientSettings.SIZE_STEP)
+        while (enlargeKey.consumeClick()) resize(client, ClientSettings.SIZE_STEP)
         if (client.player == null || isWatching == ClientSettings.isHudEnabled || !ClientPlayNetworking.canSend(HudWatchPayload.TYPE)) return
         clear()
         isWatching = ClientSettings.isHudEnabled
         ClientPlayNetworking.send(HudWatchPayload(isWatching))
     }
+
+    private fun resize(client: Minecraft, change: Int) {
+        ClientSettings.hudSize = (sizeOn(client.window.guiScaledWidth) + change).coerceAtMost(maxSizeOn(client.window.guiScaledWidth))
+        client.player?.displayClientMessage(Component.translatable("universal_mission.hud.size", ClientSettings.hudSize), true)
+    }
+
+    private fun maxSizeOn(screenWidth: Int) = (screenWidth * MAX_SCREEN_SHARE / MAX_WIDTH * 10).toInt() * 10
+
+    private fun sizeOn(screenWidth: Int) = ClientSettings.hudSize.coerceAtMost(maxSizeOn(screenWidth))
 
     private fun clear() {
         isWatching = false
@@ -97,10 +111,11 @@ internal object MissionHud {
         val font = client.font
         val width = (entries.maxOf { contentWidth(font, it) } + PADDING * 2).coerceIn(MIN_WIDTH, MAX_WIDTH)
         val textWidth = width - PADDING * 2
-        val area = areaFor(player, graphics.guiHeight())
+        val scale = sizeOn(graphics.guiWidth()) / 100F
+        val area = areaFor(player, graphics.guiHeight(), scale)
         val blocks = fit(font, textWidth, area.bottom - area.top)
         val height = heightOf(blocks)
-        val left = graphics.guiWidth() - width - MARGIN
+        val left = (graphics.guiWidth() / scale).toInt() - width - MARGIN
         val top = when (area.align) {
             Align.TOP -> area.top
             Align.CENTER -> (area.top + area.bottom - height) / 2
@@ -111,14 +126,17 @@ internal object MissionHud {
         val easing = 1 - exp(-(now - lastRender) / 120F)
         lastRender = now
 
-        roundRect(graphics, left, top, width, height, 6, BACKGROUND)
+        graphics.pose().pushPose()
+        graphics.pose().scale(scale, scale, 1F)
+        roundRect(graphics, scale, left, top, width, height, 6, BACKGROUND)
         graphics.drawString(font, Component.translatable("universal_mission.title").withStyle(ChatFormatting.BOLD), left + PADDING, top + PADDING, WHITE)
         var y = top + PADDING + TITLE_HEIGHT
         blocks.forEachIndexed { index, block ->
             if (index > 0) graphics.fill(left + PADDING, y - SPACING / 2 - 1, left + width - PADDING, y - SPACING / 2, DIVIDER)
-            renderBlock(graphics, font, block, left + PADDING, y, textWidth, easing)
+            renderBlock(graphics, font, block, scale, left + PADDING, y, textWidth, easing)
             y += block.height + SPACING
         }
+        graphics.pose().popPose()
     }
 
     private fun heightOf(blocks: List<Block>) = PADDING * 2 + TITLE_HEIGHT + blocks.sumOf { it.height } + SPACING * (blocks.size - 1)
@@ -159,7 +177,12 @@ internal object MissionHud {
         return Language.getInstance().getVisualOrder(FormattedText.composite(start, CommonComponents.ELLIPSIS))
     }
 
-    private fun areaFor(player: LocalPlayer, screenHeight: Int): Area {
+    private fun areaFor(player: LocalPlayer, screenHeight: Int, scale: Float): Area {
+        val area = screenAreaFor(player, screenHeight)
+        return Area((area.top / scale).toInt(), (area.bottom / scale).toInt(), area.align)
+    }
+
+    private fun screenAreaFor(player: LocalPlayer, screenHeight: Int): Area {
         val scoreboard = player.scoreboard
         val teamSlot = scoreboard.getPlayersTeam(player.scoreboardName)?.let { DisplaySlot.teamColorToSlot(it.color) }
         val sidebar = teamSlot?.let(scoreboard::getDisplayObjective) ?: scoreboard.getDisplayObjective(DisplaySlot.SIDEBAR)
@@ -193,7 +216,7 @@ internal object MissionHud {
 
     private fun colorOf(entry: HudPayload.Entry) = if (entry.isTeam) TEAM else PERSONAL
 
-    private fun renderBlock(graphics: GuiGraphics, font: Font, block: Block, x: Int, top: Int, width: Int, easing: Float) {
+    private fun renderBlock(graphics: GuiGraphics, font: Font, block: Block, scale: Float, x: Int, top: Int, width: Int, easing: Float) {
         val entry = block.entry
         val progress = progressOf(entry)
         graphics.drawString(font, block.name, x, top, WHITE)
@@ -209,19 +232,19 @@ internal object MissionHud {
         val key = entry.name to entry.isTeam
         val shown = shownFractions[key]?.let { it + (target - it) * easing } ?: target
         shownFractions[key] = shown
-        roundRect(graphics, x, y, width, BAR_HEIGHT, 2, TRACK)
-        if (shown > 0) roundRect(graphics, x, y, (width * shown).roundToInt().coerceAtLeast(3), BAR_HEIGHT, 2, colorOf(entry))
+        roundRect(graphics, scale, x, y, width, BAR_HEIGHT, 2, TRACK)
+        if (shown > 0) roundRect(graphics, scale, x, y, (width * shown).roundToInt().coerceAtLeast(3), BAR_HEIGHT, 2, colorOf(entry))
         block.reward?.let { graphics.drawString(font, it, x, y + BAR_HEIGHT + 3, WHITE) }
     }
 
     // Draws in screen pixels instead of GUI pixels to keep the corners smooth.
-    private fun roundRect(graphics: GuiGraphics, x: Int, y: Int, width: Int, height: Int, radius: Int, color: Int) {
-        val scale = Minecraft.getInstance().window.guiScale.toInt().coerceAtLeast(1)
-        val left = x * scale
-        val top = y * scale
-        val right = left + width * scale
-        val bottom = top + height * scale
-        val r = minOf(radius * scale, (right - left) / 2, (bottom - top) / 2)
+    private fun roundRect(graphics: GuiGraphics, hudScale: Float, x: Int, y: Int, width: Int, height: Int, radius: Int, color: Int) {
+        val scale = Minecraft.getInstance().window.guiScale.toFloat() * hudScale
+        val left = (x * scale).roundToInt()
+        val top = (y * scale).roundToInt()
+        val right = ((x + width) * scale).roundToInt()
+        val bottom = ((y + height) * scale).roundToInt()
+        val r = minOf((radius * scale).roundToInt(), (right - left) / 2, (bottom - top) / 2)
         graphics.pose().pushPose()
         graphics.pose().scale(1F / scale, 1F / scale, 1F)
         for (row in 0 until r) {

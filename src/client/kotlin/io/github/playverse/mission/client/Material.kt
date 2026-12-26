@@ -5,9 +5,13 @@ import icyllis.modernui.ModernUI
 import icyllis.modernui.core.Context
 import icyllis.modernui.graphics.drawable.ShapeDrawable
 import icyllis.modernui.graphics.text.FontFamily
+import icyllis.modernui.resources.AssetManager
 import icyllis.modernui.resources.ResourceId
+import icyllis.modernui.resources.Resources
 import icyllis.modernui.resources.TypedValue
 import icyllis.modernui.text.Typeface
+import icyllis.modernui.util.DisplayMetrics
+import icyllis.modernui.view.ContextThemeWrapper
 import icyllis.modernui.view.Gravity
 import icyllis.modernui.view.View
 import icyllis.modernui.view.MeasureSpec
@@ -18,6 +22,19 @@ import kotlin.math.max
 import kotlin.math.min
 
 internal fun View.dp(value: Int): Int = dp(value.toFloat())
+
+/** Returns this context with every dp and sp at [percent] of its size. Scaling a view instead would break touches inside it. */
+internal fun Context.resized(percent: Int): Context {
+    if (percent == 100) return this
+    val metrics = DisplayMetrics()
+    metrics.setTo(resources.displayMetrics)
+    metrics.density *= percent / 100f
+    metrics.scaledDensity *= percent / 100f
+    metrics.densityDpi = (metrics.density * DisplayMetrics.DENSITY_DEFAULT).toInt()
+    val resized = Resources(AssetManager.getSystem(), metrics, resources.configuration).newTheme()
+    resized.setTo(theme)
+    return ContextThemeWrapper(this, resized)
+}
 
 internal fun Context.color(attribute: String): Int {
     val value = TypedValue()
