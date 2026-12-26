@@ -16,7 +16,7 @@ pluginManagement {
 rootProject.name = "universal-mission"
 
 if (gradle.parent == null) {
-	listOf("universal-nickname", "universal-team")
-		.filter { file("../$it/settings.gradle.kts").exists() }
+	listOf("universal-nickname", "universal-team", "ModernUI-MC")
+		.filter { file("../$it/gradle.properties").exists() }
 		.forEach { includeBuild("../$it") }
 }

@@ -55,7 +55,7 @@ internal object MissionLoader {
         require(target == null || targets.isNotEmpty()) { "target must not be empty" }
         require(type !== MissionTypes.STAT || targets.isNotEmpty()) { "STAT missions need a target" }
         return Mission(
-            id, GsonHelper.getAsString(json, "name"), scope, type, count,
+            id, GsonHelper.getAsString(json, "name"), GsonHelper.getAsString(json, "description", "").orEmpty(), scope, type, count,
             GsonHelper.getAsBoolean(json, "repeatable", false), rewards, targets.map(type::matcher)
         )
     }

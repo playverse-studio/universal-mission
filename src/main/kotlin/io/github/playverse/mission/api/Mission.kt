@@ -9,6 +9,7 @@ import java.util.function.Predicate
  *
  * @property id the ID taken from the file's location
  * @property name the name shown to players
+ * @property description a longer explanation shown to players, or an empty string
  * @property scope who works on the mission
  * @property type the kind of objective
  * @property count how many times the objective must be met
@@ -18,6 +19,7 @@ import java.util.function.Predicate
 class Mission<T : Any> internal constructor(
     val id: ResourceLocation,
     val name: String,
+    val description: String,
     val scope: MissionScope,
     val type: MissionType<T>,
     val count: Int,

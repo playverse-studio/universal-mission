@@ -5,7 +5,6 @@ import com.mojang.brigadier.context.CommandContext
 import io.github.playverse.mission.api.MissionOwner
 import io.github.playverse.mission.api.MissionScope
 import io.github.playverse.mission.api.Missions
-import io.github.playverse.nickname.api.Nicknames
 import net.minecraft.ChatFormatting
 import net.minecraft.commands.CommandSourceStack
 import net.minecraft.commands.Commands.argument
@@ -39,6 +38,7 @@ internal object MissionCommand {
     }
 
     private fun list(context: Context): Int {
+        if (MissionSync.open(context.source.playerOrException)) return 1
         val player = context.source.playerOrException.uuid
         val personal = MissionOwner.Player(player)
         val team = if (UniversalMission.hasTeams) TeamSupport.teamOf(player) else null
@@ -72,11 +72,7 @@ internal object MissionCommand {
         val owners = Missions.getRanking(scope).take(RANKING_SIZE)
         if (owners.isEmpty()) context.reply(Component.literal("포인트를 얻은 기록이 없습니다."))
         owners.forEachIndexed { index, owner ->
-            val name = when (owner) {
-                is MissionOwner.Player -> Nicknames.displayNameOf(owner.uuid, Missions.accountName(owner.uuid))
-                is MissionOwner.Team -> TeamSupport.displayName(owner.name)
-            }
-            context.reply(Component.literal("${index + 1}. ").append(name).append(" - ${Missions.getPoints(owner)}"))
+            context.reply(Component.literal("${index + 1}. ").append(MissionSync.displayName(owner)).append(" - ${Missions.getPoints(owner)}"))
         }
     }
 

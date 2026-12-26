@@ -14,11 +14,18 @@ base {
 }
 
 loom {
+	splitEnvironmentSourceSets()
+
 	mods {
 		register("universal_mission") {
 			sourceSet(sourceSets.main.get())
+			sourceSet(sourceSets.getByName("client"))
 		}
 	}
+}
+
+repositories {
+	mavenCentral()
 }
 
 dependencies {
@@ -36,6 +43,15 @@ dependencies {
 	implementation("io.github.playverse:universal-team") {
 		targetConfiguration = "namedElements"
 		isTransitive = false
+	}
+	"clientCompileOnly"("icyllis.modernui:ModernUI-Fabric") {
+		targetConfiguration = "namedElements"
+		isTransitive = false
+	}
+	"clientCompileOnly"("dev.icyllis:modernui-core:${providers.gradleProperty("modernui_core_version").get()}") {
+		exclude("org.slf4j")
+		exclude("com.ibm.icu")
+		exclude("it.unimi.dsi")
 	}
 }
 

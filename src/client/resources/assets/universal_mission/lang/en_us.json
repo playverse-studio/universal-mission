@@ -1,0 +1,18 @@
+{
+	"key.categories.universal_mission": "Missions",
+	"key.universal_mission.open": "Open Missions",
+	"universal_mission.title": "Missions",
+	"universal_mission.tab.personal": "Personal",
+	"universal_mission.tab.team": "Team",
+	"universal_mission.tab.ranking": "Ranking",
+	"universal_mission.points.personal": "My points: %s",
+	"universal_mission.points.team": "%s points: %s",
+	"universal_mission.completed": "Completed",
+	"universal_mission.repeatable": "Repeatable",
+	"universal_mission.ranking.personal": "Player ranking",
+	"universal_mission.ranking.team": "Team ranking",
+	"universal_mission.empty.missions": "No missions yet",
+	"universal_mission.empty.team": "You are not in a team",
+	"universal_mission.empty.ranking": "No one has earned points yet",
+	"universal_mission.unavailable": "Missions are not available on this server"
+}

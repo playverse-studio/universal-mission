@@ -1,0 +1,18 @@
+{
+	"key.categories.universal_mission": "미션",
+	"key.universal_mission.open": "미션 화면 열기",
+	"universal_mission.title": "미션",
+	"universal_mission.tab.personal": "개인",
+	"universal_mission.tab.team": "팀",
+	"universal_mission.tab.ranking": "순위",
+	"universal_mission.points.personal": "내 포인트 %s",
+	"universal_mission.points.team": "%s 포인트 %s",
+	"universal_mission.completed": "완료",
+	"universal_mission.repeatable": "반복",
+	"universal_mission.ranking.personal": "개인 순위",
+	"universal_mission.ranking.team": "팀 순위",
+	"universal_mission.empty.missions": "아직 미션이 없습니다",
+	"universal_mission.empty.team": "소속된 팀이 없습니다",
+	"universal_mission.empty.ranking": "아직 포인트를 얻은 기록이 없습니다",
+	"universal_mission.unavailable": "이 서버에서는 미션을 사용할 수 없습니다"
+}
