@@ -7,13 +7,17 @@
 - 미션 종류와 보상 종류는 다른 모드가 코드로 등록할 수 있습니다.
 - [Universal Nickname](https://github.com/playverse-studio/universal-nickname)과 Fabric Language Kotlin이 필요합니다.
 - [Universal Team](https://github.com/playverse-studio/universal-team)은 선택입니다. 없으면 개인 미션만 작동합니다.
-- [ModernUI](https://github.com/playverse-studio/ModernUI-MC)는 선택입니다. 클라이언트에 있으면 미션 화면을 쓸 수 있고, 없으면 채팅으로 보여줍니다.
+- [Universal Window](https://github.com/playverse-studio/universal-window)는 선택입니다. 클라이언트에 있으면 미션 창을 쓸 수 있고, 없으면 채팅으로 보여줍니다.
+
+![미션 창](docs/missions.png)
 
 ## 미션 만들기
 
 ### 에디터
 
-`/missions edit` 또는 미션 화면의 `편집` 버튼으로 엽니다. 관리자(권한 레벨 2)만 쓸 수 있고, 클라이언트에 ModernUI가 필요합니다.
+![미션 에디터](docs/editor.png)
+
+`/missions edit` 또는 미션 화면의 `편집` 버튼으로 엽니다. 관리자(권한 레벨 2)만 쓸 수 있고, 클라이언트에 Universal Window가 필요합니다.
 
 - 저장하면 `/reload` 없이 바로 적용됩니다.
 - `<월드>/universal_mission/missions/<네임스페이스>/<이름>.json`에 저장합니다.
@@ -94,7 +98,11 @@
 
 화면 오른쪽에 진행 중인 미션을 최대 5개, 화면 높이에 맞는 만큼 보여줍니다. 최근에 진행한 미션이 맨 위에 오고 설명과 보상까지 나옵니다. 나머지는 할 일과 진행도만 나옵니다. 막대 색은 개인 미션이 초록색, 팀 미션이 하늘색입니다. 서버가 스코어보드 사이드바를 쓰면 그 위나 아래로 비켜납니다.
 
-`H` 키로 켜고 끄고, `[`와 `]` 키로 크기를 50~200% 사이에서 조절합니다. 미션 화면의 크기는 화면 아래쪽의 `−`, `+` 버튼으로 따로 조절합니다. 창이 작으면 최대 크기가 줄어듭니다. 키는 조작 설정에서 바꿀 수 있고, 설정은 다음에 접속해도 유지됩니다. ModernUI가 없어도 작동합니다.
+`H` 키로 켜고 끄고, `[`와 `]` 키로 크기를 50~200% 사이에서 조절합니다. 미션 화면의 크기는 화면 아래쪽의 `−`, `+` 버튼으로 따로 조절합니다. 창이 작으면 최대 크기가 줄어듭니다. 키는 조작 설정에서 바꿀 수 있고, 설정은 다음에 접속해도 유지됩니다. Universal Window가 없어도 작동합니다.
+
+## 창 바꾸기
+
+미션 창과 에디터의 배치는 `assets/universal_mission/window/`의 `missions.json`, `editor.json`에 있고, 리소스팩으로 바꿀 수 있습니다. `style`을 `material_light`로 바꾸면 밝은 창이 됩니다. 색은 Universal Window의 [스타일](https://github.com/playverse-studio/universal-window#스타일)을 따릅니다.
 
 ## 명령어
 
@@ -152,7 +160,7 @@ repositories {
 }
 
 dependencies {
-	modImplementation("com.github.playverse-studio:universal-mission:1.0.0")
+	modImplementation("com.github.playverse-studio:universal-mission:1.1.0")
 }
 ```
 

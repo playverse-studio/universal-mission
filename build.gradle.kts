@@ -54,6 +54,10 @@ dependencies {
 			targetConfiguration = "namedElements"
 			isTransitive = false
 		}
+		"clientCompileOnly"("io.github.playverse:universal-window") {
+			targetConfiguration = "namedElements"
+			isTransitive = false
+		}
 		"clientCompileOnly"("icyllis.modernui:ModernUI-Fabric") {
 			targetConfiguration = "namedElements"
 			isTransitive = false
@@ -61,6 +65,7 @@ dependencies {
 	} else {
 		modImplementation("com.github.playverse-studio:universal-nickname:${providers.gradleProperty("universal_nickname_version").get()}")
 		modCompileOnly("com.github.playverse-studio:universal-team:${providers.gradleProperty("universal_team_version").get()}")
+		"modClientCompileOnly"("com.github.playverse-studio:universal-window:${providers.gradleProperty("universal_window_version").get()}") { isTransitive = false }
 		"modClientCompileOnly"("icyllis.modernui:ModernUI-Fabric:${providers.gradleProperty("modernui_version").get()}") { isTransitive = false }
 	}
 	"clientCompileOnly"("dev.icyllis:modernui-core:${providers.gradleProperty("modernui_core_version").get()}") {

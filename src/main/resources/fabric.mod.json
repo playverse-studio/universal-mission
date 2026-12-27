@@ -36,6 +36,6 @@
 	},
 	"suggests": {
 		"universal_team": "*",
-		"modernui": "*"
+		"universal_window": ">=1.3.0"
 	}
 }

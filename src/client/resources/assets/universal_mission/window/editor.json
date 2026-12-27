@@ -1,0 +1,92 @@
+{
+	"title": {
+		"translate": "universal_mission.editor.title"
+	},
+	"style": "material",
+	"width": 880,
+	"height": 500,
+	"padding": 12,
+	"content": {
+		"type": "column",
+		"gap": 12,
+		"children": [
+			{
+				"type": "row",
+				"gap": 12,
+				"weight": 1,
+				"children": [
+					{
+						"type": "column",
+						"width": 232,
+						"align": "fill",
+						"gap": 8,
+						"children": [
+							{
+								"id": "new",
+								"type": "button",
+								"variant": "tonal",
+								"align": "fill",
+								"text": {
+									"translate": "universal_mission.editor.new"
+								}
+							},
+							{
+								"type": "scroll",
+								"weight": 1,
+								"children": [
+									{
+										"id": "sources",
+										"type": "universal_mission:sources"
+									}
+								]
+							}
+						]
+					},
+					{
+						"id": "form",
+						"type": "universal_mission:form",
+						"weight": 1,
+						"align": "fill"
+					}
+				]
+			},
+			{
+				"type": "row",
+				"gap": 8,
+				"children": [
+					{
+						"id": "message",
+						"type": "label",
+						"color": "on_surface_variant",
+						"max_lines": 2,
+						"weight": 1
+					},
+					{
+						"id": "error",
+						"type": "label",
+						"color": "error",
+						"max_lines": 2,
+						"weight": 1,
+						"visible": false
+					},
+					{
+						"id": "delete",
+						"type": "button",
+						"visible": false,
+						"text": {
+							"translate": "universal_mission.editor.delete"
+						}
+					},
+					{
+						"id": "save",
+						"type": "button",
+						"variant": "filled",
+						"text": {
+							"translate": "universal_mission.editor.save"
+						}
+					}
+				]
+			}
+		]
+	}
+}

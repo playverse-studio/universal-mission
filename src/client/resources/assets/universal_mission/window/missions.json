@@ -1,0 +1,122 @@
+{
+	"title": {
+		"translate": "universal_mission.title"
+	},
+	"style": "material",
+	"width": 640,
+	"height": 500,
+	"padding": 12,
+	"content": {
+		"type": "column",
+		"gap": 4,
+		"children": [
+			{
+				"type": "row",
+				"gap": 8,
+				"children": [
+					{
+						"id": "points",
+						"type": "label",
+						"color": "on_secondary_container",
+						"background": "secondary_container",
+						"visible": false
+					},
+					{
+						"id": "team_points",
+						"type": "label",
+						"color": "on_primary_container",
+						"background": "primary_container",
+						"max_lines": 1,
+						"visible": false
+					},
+					{
+						"type": "spacer"
+					},
+					{
+						"id": "edit",
+						"type": "button",
+						"text": {
+							"translate": "universal_mission.edit"
+						},
+						"visible": false
+					}
+				]
+			},
+			{
+				"id": "tabs",
+				"type": "tabs",
+				"weight": 1,
+				"children": [
+					{
+						"type": "scroll",
+						"title": {
+							"translate": "universal_mission.tab.personal"
+						},
+						"padding": 8,
+						"children": [
+							{
+								"id": "personal",
+								"type": "universal_mission:missions"
+							}
+						]
+					},
+					{
+						"id": "team_page",
+						"type": "scroll",
+						"title": {
+							"translate": "universal_mission.tab.team"
+						},
+						"padding": 8,
+						"children": [
+							{
+								"id": "team",
+								"type": "universal_mission:missions"
+							}
+						],
+						"visible": false
+					},
+					{
+						"type": "scroll",
+						"title": {
+							"translate": "universal_mission.tab.ranking"
+						},
+						"padding": 8,
+						"children": [
+							{
+								"id": "rankings",
+								"type": "universal_mission:rankings"
+							}
+						]
+					}
+				]
+			},
+			{
+				"type": "row",
+				"children": [
+					{
+						"type": "spacer"
+					},
+					{
+						"id": "smaller",
+						"type": "button",
+						"variant": "text",
+						"text": "−"
+					},
+					{
+						"id": "size",
+						"type": "label"
+					},
+					{
+						"id": "larger",
+						"type": "button",
+						"variant": "text",
+						"text": "+"
+					},
+					{
+						"type": "spacer"
+					}
+				]
+			}
+		]
+	}
+}

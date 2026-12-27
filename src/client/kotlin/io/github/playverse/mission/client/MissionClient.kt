@@ -7,7 +7,7 @@ internal object MissionClient : ClientModInitializer {
 
     override fun onInitializeClient() {
         MissionHud.register()
-        if (!FabricLoader.getInstance().isModLoaded("modernui")) return
+        if (!FabricLoader.getInstance().isModLoaded("universal_window")) return
         MissionScreen.register()
         MissionEditor.register()
     }

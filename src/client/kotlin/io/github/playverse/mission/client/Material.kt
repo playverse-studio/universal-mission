@@ -5,36 +5,20 @@ import icyllis.modernui.ModernUI
 import icyllis.modernui.core.Context
 import icyllis.modernui.graphics.drawable.ShapeDrawable
 import icyllis.modernui.graphics.text.FontFamily
-import icyllis.modernui.resources.AssetManager
 import icyllis.modernui.resources.ResourceId
-import icyllis.modernui.resources.Resources
 import icyllis.modernui.resources.TypedValue
 import icyllis.modernui.text.Typeface
-import icyllis.modernui.util.DisplayMetrics
-import icyllis.modernui.view.ContextThemeWrapper
 import icyllis.modernui.view.Gravity
 import icyllis.modernui.view.View
 import icyllis.modernui.view.MeasureSpec
 import icyllis.modernui.view.ViewGroup
+import icyllis.modernui.view.ViewGroup.LayoutParams.MATCH_PARENT
+import icyllis.modernui.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import icyllis.modernui.widget.LinearLayout
 import icyllis.modernui.widget.TextView
 import kotlin.math.max
-import kotlin.math.min
 
 internal fun View.dp(value: Int): Int = dp(value.toFloat())
-
-/** Returns this context with every dp and sp at [percent] of its size. Scaling a view instead would break touches inside it. */
-internal fun Context.resized(percent: Int): Context {
-    if (percent == 100) return this
-    val metrics = DisplayMetrics()
-    metrics.setTo(resources.displayMetrics)
-    metrics.density *= percent / 100f
-    metrics.scaledDensity *= percent / 100f
-    metrics.densityDpi = (metrics.density * DisplayMetrics.DENSITY_DEFAULT).toInt()
-    val resized = Resources(AssetManager.getSystem(), metrics, resources.configuration).newTheme()
-    resized.setTo(theme)
-    return ContextThemeWrapper(this, resized)
-}
 
 internal fun Context.color(attribute: String): Int {
     val value = TypedValue()
@@ -76,6 +60,12 @@ internal fun Context.row() = LinearLayout(this).also {
     it.gravity = Gravity.CENTER_VERTICAL
 }
 
+internal fun LinearLayout.addSpaced(child: View, topMargin: Int = 12) {
+    val params = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT)
+    params.topMargin = dp(topMargin)
+    addView(child, params)
+}
+
 // The default typeface may fall back to a serif font for Korean.
 private val SANS_SERIF: Typeface by lazy {
     val families = ModernUI.getSelectedTypeface().families
@@ -87,19 +77,6 @@ private val SANS_SERIF: Typeface by lazy {
 internal fun View.useSansSerif() {
     if (this is TextView) typeface = SANS_SERIF
     if (this is ViewGroup) for (i in 0 until childCount) getChildAt(i).useSansSerif()
-}
-
-/** A column that never gets wider than [maxWidth]. */
-internal class Panel(context: Context, private val maxWidth: Int) : LinearLayout(context) {
-
-    init {
-        orientation = VERTICAL
-    }
-
-    override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
-        val width = min(MeasureSpec.getSize(widthMeasureSpec), maxWidth)
-        super.onMeasure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY), heightMeasureSpec)
-    }
 }
 
 /** Lays out children in rows, wrapping when a row is full. */

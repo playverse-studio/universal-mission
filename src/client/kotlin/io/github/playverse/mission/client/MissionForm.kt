@@ -7,35 +7,34 @@ import com.google.gson.JsonParser
 import com.google.gson.JsonPrimitive
 import icyllis.modernui.R
 import icyllis.modernui.core.Context
+import icyllis.modernui.mc.MuiModApi
+import icyllis.modernui.view.Gravity
 import icyllis.modernui.view.View
 import icyllis.modernui.view.ViewGroup.LayoutParams.MATCH_PARENT
 import icyllis.modernui.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import icyllis.modernui.widget.LinearLayout
 import icyllis.modernui.widget.Switch
-import io.github.playverse.mission.network.EditorPayload
 import io.github.playverse.mission.network.bestMatches
+import io.github.playverse.window.api.Dialogs
+import net.minecraft.client.Minecraft
 import net.minecraft.client.resources.language.I18n
 import net.minecraft.core.registries.BuiltInRegistries
 import net.minecraft.resources.ResourceLocation
 
-/**
- * Edits one mission file. Works directly on [json], so properties the form does not know are kept.
- *
- * @param id the ID of an existing mission, or `null` for a new one
- */
-internal class MissionForm(
-    private val context: Context,
-    private val editor: EditorPayload,
-    private val id: ResourceLocation?,
-    private val json: JsonObject,
-    private val onEdit: () -> Unit
-) {
+/** Edits one mission file. Works directly on the JSON of [draft], so properties the form does not know are kept. */
+internal class MissionForm(private val context: Context, private val draft: MissionDraft) {
 
     class InvalidInput(message: String) : Exception(message)
 
     val view: LinearLayout = context.column()
 
-    private val idField = TextField(context, text("id"), id?.toString() ?: newId()) { onEdit() }
+    private val editor = draft.editor
+    private val id = draft.id
+    private val json = draft.json
+    private val idField = TextField(context, text("id"), draft.idText) {
+        draft.idText = it
+        onEdit()
+    }
     private val targets = FlowLayout(context, view.dp(8))
     private val suggestions = FlowLayout(context, view.dp(8))
     private val targetField = TextField(context, text("target.add"), "") {
@@ -47,7 +46,7 @@ internal class MissionForm(
     private val brokenRewards = mutableSetOf<JsonObject>()
 
     init {
-        view.setPadding(view.dp(24), view.dp(8), view.dp(24), view.dp(24))
+        view.setPadding(view.dp(8), 0, view.dp(8), view.dp(8))
         if (id != null) idField.setEnabled(false)
         add(idField.view, 0)
         add(TextField(context, text("name"), string("name")) { set("name", it) }.view)
@@ -111,6 +110,8 @@ internal class MissionForm(
         suggestions.removeAllViews()
         for (value in values) suggestions.addView(context.chip("+ $value") { addTarget(value) })
     }
+
+    private fun onEdit() = draft.onEdit(draft)
 
     private fun toggle(key: String): View {
         val row = context.row()
@@ -210,7 +211,19 @@ internal class MissionForm(
                         })
                     }
                 }
-                card.addSpaced(pair(item.view, numberField(reward, "count", text("reward.count"))))
+                val choose = context.button(R.style.Widget_Material3_Button_TonalButton, text("reward.item.choose")) {
+                    chooseItem(reward.string("id")) { id ->
+                        item.replace(id)
+                        setText(reward, "id", id)
+                        matches.removeAllViews()
+                    }
+                }
+                val row = context.row()
+                row.gravity = Gravity.BOTTOM
+                row.addView(item.view, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f))
+                row.addView(choose, LinearLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT).also { it.marginStart = row.dp(8) })
+                card.addSpaced(row)
+                card.addSpaced(numberField(reward, "count", text("reward.count")))
                 card.addSpaced(matches)
             }
             "COMMAND" -> {
@@ -223,6 +236,12 @@ internal class MissionForm(
             else -> card.addSpaced(TextField(context, text("reward.json"), reward.deepCopy().also { it.remove("type") }.toString()) { setJson(reward, type, it) }.view)
         }
         return card
+    }
+
+    private fun chooseItem(current: String, onChoose: (String) -> Unit) = Minecraft.getInstance().execute {
+        val dialog = Dialogs.createItemSelectDialog(text("reward.item.choose"))
+        dialog.initial = ResourceLocation.tryParse(current)?.let { BuiltInRegistries.ITEM.getOptional(it).orElse(null) }
+        dialog.show { item -> if (item != null) MuiModApi.postToUiThread { onChoose(BuiltInRegistries.ITEM.getKey(item).toString()) } }
     }
 
     private fun numberField(target: JsonObject, key: String, label: String) =
@@ -279,8 +298,6 @@ internal class MissionForm(
         return value is JsonPrimitive && (value.asString.toIntOrNull() ?: 0) > 0
     }
 
-    private fun newId(): String = generateSequence(1) { it + 1 }.map { "custom:mission_$it" }.first { id -> editor.sources.none { it.id.toString() == id } }
-
     private fun add(child: View, topMargin: Int = 16) = view.addSpaced(child, topMargin)
 
     private fun addRow(first: View, second: View) = add(pair(first, second))
@@ -292,12 +309,6 @@ internal class MissionForm(
         params.marginStart = row.dp(16)
         row.addView(second, params)
         return row
-    }
-
-    private fun LinearLayout.addSpaced(child: View, topMargin: Int = 12) {
-        val params = LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT)
-        params.topMargin = dp(topMargin)
-        addView(child, params)
     }
 
     companion object {
@@ -324,7 +335,7 @@ internal class MissionForm(
             }
         }
 
-        private fun text(key: String): String = I18n.get("universal_mission.editor.$key")
+        private fun text(key: String) = MissionEditor.text(key)
 
         private fun name(kind: String, id: String): String = "universal_mission.$kind.$id".let { if (I18n.exists(it)) I18n.get(it) else id }
     }
