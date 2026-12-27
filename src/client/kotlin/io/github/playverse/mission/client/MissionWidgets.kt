@@ -71,7 +71,7 @@ internal class RankingsWidget(element: Element) : Widget(element.context.column(
     private fun row(rank: MissionSnapshot.Rank): View {
         val row = context.row()
         row.setPadding(row.dp(12), row.dp(8), row.dp(16), row.dp(8))
-        if (rank.isSelf) row.fill(R.attr.colorSecondaryContainer, 12)
+        if (rank.isSelf) row.fill(R.attr.colorSecondaryContainer, 4)
         val textColor = if (rank.isSelf) R.attr.colorOnSecondaryContainer else R.attr.colorOnSurface
 
         val isTop = rank.position <= 3

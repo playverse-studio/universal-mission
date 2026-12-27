@@ -49,7 +49,7 @@ internal fun Context.label(style: ResourceId, color: String, text: CharSequence 
 
 internal fun Context.pill(background: String, foreground: String, text: CharSequence) =
     label(R.attr.textAppearanceLabelLarge, foreground, text).also {
-        it.fill(background, 16)
+        it.fill(background, 4)
         it.setPadding(it.dp(12), it.dp(6), it.dp(12), it.dp(6))
     }
 

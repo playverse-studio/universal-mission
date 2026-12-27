@@ -61,7 +61,7 @@ internal class MissionCard(private val context: Context, private var entry: Miss
 
     private fun bind(new: MissionSnapshot.Entry, animate: Boolean) {
         entry = new
-        view.fill(if (new.isCompleted) R.attr.colorSurfaceContainerLow else R.attr.colorSurfaceContainerHighest, 12)
+        view.fill(if (new.isCompleted) R.attr.colorSurfaceContainerLow else R.attr.colorSurfaceContainerHighest, 6)
         members.text = I18n.get("universal_mission.members", new.finishedMembers, new.members)
         progressText.text = "%,d / %,d".format(new.progress, new.count)
         progressText.visibility = if (new.isCompleted) View.GONE else View.VISIBLE

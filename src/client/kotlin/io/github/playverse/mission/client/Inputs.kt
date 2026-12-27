@@ -2,6 +2,8 @@ package io.github.playverse.mission.client
 
 import icyllis.modernui.R
 import icyllis.modernui.core.Context
+import icyllis.modernui.graphics.drawable.LayerDrawable
+import icyllis.modernui.graphics.drawable.ShapeDrawable
 import icyllis.modernui.resources.ResourceId
 import icyllis.modernui.text.Editable
 import icyllis.modernui.text.TextWatcher
@@ -18,12 +20,15 @@ import icyllis.modernui.widget.Spinner
 internal fun Context.button(style: ResourceId, text: String, onClick: () -> Unit) = Button(this, null, null, style).also {
     it.text = text
     it.useSansSerif()
+    (it.background as? LayerDrawable)?.let { layers ->
+        for (i in 0 until layers.numberOfLayers) (layers.getDrawable(i) as? ShapeDrawable)?.setCornerRadius(it.dp(4).toFloat())
+    }
     it.setOnClickListener { onClick() }
 }
 
 internal fun Context.chip(text: String, onClick: (() -> Unit)? = null) =
     label(R.attr.textAppearanceLabelLarge, R.attr.colorOnSurfaceVariant, text).also {
-        it.outline(8)
+        it.outline(4)
         it.setPadding(it.dp(12), it.dp(6), it.dp(12), it.dp(6))
         if (onClick != null) it.setOnClickListener { onClick() }
     }

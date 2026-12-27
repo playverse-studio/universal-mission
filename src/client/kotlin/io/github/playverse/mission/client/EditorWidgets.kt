@@ -28,7 +28,7 @@ internal class SourceListWidget(element: Element) : Widget(element.context.colum
         for (source in value.sources) {
             val isSelected = source.id == value.selected
             val row = context.column()
-            if (isSelected) row.fill(R.attr.colorSecondaryContainer, 12)
+            if (isSelected) row.fill(R.attr.colorSecondaryContainer, 4)
             row.setPadding(row.dp(12), row.dp(8), row.dp(12), row.dp(8))
             val name = MissionEditor.parse(source.json)?.get("name")?.takeIf { it.isJsonPrimitive }?.asString.orEmpty().ifEmpty { source.id.path }
             row.addView(line(context.label(R.attr.textAppearanceBodyLarge, if (isSelected) R.attr.colorOnSecondaryContainer else R.attr.colorOnSurface, name)))

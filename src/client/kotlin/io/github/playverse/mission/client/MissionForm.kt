@@ -186,7 +186,7 @@ internal class MissionForm(private val context: Context, private val draft: Miss
 
     private fun rewardCard(reward: JsonObject): View {
         val card = context.column()
-        card.fill(R.attr.colorSurfaceContainerHigh, 12)
+        card.fill(R.attr.colorSurfaceContainerHigh, 6)
         card.setPadding(card.dp(16), card.dp(12), card.dp(16), card.dp(16))
         val type = reward.string("type")
 
