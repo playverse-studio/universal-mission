@@ -30,13 +30,14 @@ internal object Celebration {
 
     /** Repeatable missions can complete many times in a row, so they do not launch fireworks. */
     fun play(mission: Mission<*>, player: ServerPlayer) {
+        if (MissionConfig.celebration == CelebrationStyle.NONE) return
         val level = player.serverLevel()
         level.sendParticles(ParticleTypes.TOTEM_OF_UNDYING, player.x, player.y + 1, player.z, 60, 0.4, 0.8, 0.4, 0.35)
         around(RING_PARTICLES) { x, z ->
             level.sendParticles(ParticleTypes.END_ROD, player.x + x, player.y + 0.1, player.z + z, 0, x * 0.1, 0.12, z * 0.1, 1.0)
         }
         level.playSound(null, player.x, player.y, player.z, SoundEvents.PLAYER_LEVELUP, SoundSource.PLAYERS, 0.8F, 1.2F)
-        if (mission.repeatable) return
+        if (mission.repeatable || MissionConfig.celebration != CelebrationStyle.FIREWORKS) return
 
         val colors = if (mission.scope == MissionScope.PERSONAL) PERSONAL_COLORS else TEAM_COLORS
         val shapes = listOf(FireworkExplosion.Shape.LARGE_BALL, FireworkExplosion.Shape.STAR, FireworkExplosion.Shape.BURST)

@@ -5,7 +5,7 @@
 - 미션은 게임 안의 에디터나 데이터팩 JSON으로 만듭니다.
 - 개인, 팀 미션 외에 팀원 여러 명이 각각 달성해야 하는 협력 미션을 만들 수 있습니다.
 - 미션 종류와 보상 종류는 다른 모드가 코드로 등록할 수 있습니다.
-- [Universal Nickname](https://github.com/playverse-studio/universal-nickname)과 Fabric Language Kotlin이 필요합니다.
+- [Universal Nickname](https://github.com/playverse-studio/universal-nickname), [Universal Config](https://github.com/playverse-studio/universal-config), Fabric Language Kotlin이 필요합니다.
 - [Universal Team](https://github.com/playverse-studio/universal-team)은 선택입니다. 없으면 개인 미션만 작동합니다.
 - [Universal Window](https://github.com/playverse-studio/universal-window)는 선택입니다. 클라이언트에 있으면 미션 창을 쓸 수 있고, 없으면 채팅으로 보여줍니다.
 
@@ -96,9 +96,22 @@
 
 ## HUD
 
-화면 오른쪽에 진행 중인 미션을 최대 5개, 화면 높이에 맞는 만큼 보여줍니다. 최근에 진행한 미션이 맨 위에 오고 설명과 보상까지 나옵니다. 나머지는 할 일과 진행도만 나옵니다. 막대 색은 개인 미션이 초록색, 팀 미션이 하늘색입니다. 서버가 스코어보드 사이드바를 쓰면 그 위나 아래로 비켜납니다.
+화면 오른쪽에 진행 중인 미션을 최대 5개(서버 설정에서 1~10개로 변경), 화면 높이에 맞는 만큼 보여줍니다. 최근에 진행한 미션이 맨 위에 오고 설명과 보상까지 나옵니다. 나머지는 할 일과 진행도만 나옵니다. 막대 색은 개인 미션이 초록색, 팀 미션이 하늘색이고 설정에서 바꿀 수 있습니다. 서버가 스코어보드 사이드바를 쓰면 그 위나 아래로 비켜납니다.
 
 `H` 키로 켜고 끄고, `[`와 `]` 키로 크기를 50~200% 사이에서 조절합니다. 미션 화면의 크기는 화면 아래쪽의 `−`, `+` 버튼으로 따로 조절합니다. 창이 작으면 최대 크기가 줄어듭니다. 키는 조작 설정에서 바꿀 수 있고, 설정은 다음에 접속해도 유지됩니다. Universal Window가 없어도 작동합니다.
+
+## 설정
+
+[Universal Config](https://github.com/playverse-studio/universal-config)의 설정 창이나 `/configs`로 바꿉니다.
+
+| 항목 | 설명 |
+|---|---|
+| `hud.enabled`, `hud.size`, `hud.personal_color`, `hud.team_color` | HUD 표시, 크기, 색 (내 설정) |
+| `window.size` | 미션 창 크기 (내 설정) |
+| `hud.entries` | HUD에 보여줄 미션 수 (서버 설정) |
+| `missions.celebration` | 완료 효과: `fireworks`, `particles`, `none` (서버 설정) |
+
+1.0.0에서 쓰던 `universal_mission-client.json`은 자동으로 옮겨집니다.
 
 ## 창 바꾸기
 

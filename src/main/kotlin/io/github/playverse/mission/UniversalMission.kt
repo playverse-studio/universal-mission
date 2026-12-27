@@ -16,6 +16,7 @@ internal object UniversalMission : ModInitializer {
     val hasTeams = FabricLoader.getInstance().isModLoaded("universal_team")
 
     override fun onInitialize() {
+        MissionConfig
         MissionTypes
         RewardTypes
         Missions.register()

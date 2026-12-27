@@ -95,5 +95,22 @@
 	"universal_mission.editor.distinct": "Count duplicates once",
 	"universal_mission.editor.hidden": "Hide until started",
 	"universal_mission.editor.members": "Members who must each finish",
-	"universal_mission.editor.error.members": "The number of members must be at least 1."
+	"universal_mission.editor.error.members": "The number of members must be at least 1.",
+	"config.universal_mission.title": "Missions",
+	"config.universal_mission.hud": "HUD",
+	"config.universal_mission.hud.enabled": "Show the HUD",
+	"config.universal_mission.hud.enabled.description": "Shows your unfinished missions on the right of the screen.",
+	"config.universal_mission.hud.size": "HUD size (%)",
+	"config.universal_mission.hud.size.description": "It can be smaller on a narrow screen.",
+	"config.universal_mission.hud.personal_color": "Color of personal missions",
+	"config.universal_mission.hud.team_color": "Color of team missions",
+	"config.universal_mission.hud.entries": "Missions on the HUD",
+	"config.universal_mission.window": "Mission window",
+	"config.universal_mission.window.size": "Mission window size (%)",
+	"config.universal_mission.missions": "Missions",
+	"config.universal_mission.missions.celebration": "Completion effect",
+	"config.universal_mission.missions.celebration.description": "Repeatable missions never launch fireworks.",
+	"config.universal_mission.missions.celebration.fireworks": "Fireworks and particles",
+	"config.universal_mission.missions.celebration.particles": "Only particles",
+	"config.universal_mission.missions.celebration.none": "None"
 }

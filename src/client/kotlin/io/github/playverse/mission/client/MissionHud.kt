@@ -45,9 +45,8 @@ internal object MissionHud {
     private const val MUTED = 0xFFB4BAC4.toInt()
     private const val REWARD = 0xFFFFD479.toInt()
     private const val TRACK = 0x30FFFFFF
+    private const val OPAQUE = 0xFF000000.toInt()
     private const val DIVIDER = 0x1CFFFFFF
-    private const val PERSONAL = 0xFF7FE3A1.toInt()
-    private const val TEAM = 0xFF7CC4FF.toInt()
 
     private enum class Align { TOP, CENTER, BOTTOM }
 
@@ -204,7 +203,7 @@ internal object MissionHud {
         if (!entry.isTeam) return Component.literal(entry.name)
         val tag = if (entry.members == 0) Component.translatable("universal_mission.hud.team")
         else Component.translatable("universal_mission.hud.coop", entry.finishedMembers, entry.members)
-        return tag.withColor(TEAM).append(Component.literal(" ${entry.name}").withColor(WHITE))
+        return tag.withColor(ClientSettings.teamColor).append(Component.literal(" ${entry.name}").withColor(WHITE))
     }
 
     private fun objectiveOf(entry: HudPayload.Entry): Component =
@@ -214,7 +213,7 @@ internal object MissionHud {
         if (entry.isCompleted) Component.translatable("universal_mission.completed").withColor(colorOf(entry))
         else Component.literal("${entry.progress}/${entry.count}").withColor(MUTED)
 
-    private fun colorOf(entry: HudPayload.Entry) = if (entry.isTeam) TEAM else PERSONAL
+    private fun colorOf(entry: HudPayload.Entry) = (if (entry.isTeam) ClientSettings.teamColor else ClientSettings.personalColor) or OPAQUE
 
     private fun renderBlock(graphics: GuiGraphics, font: Font, block: Block, scale: Float, x: Int, top: Int, width: Int, easing: Float) {
         val entry = block.entry

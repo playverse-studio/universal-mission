@@ -46,6 +46,10 @@ dependencies {
 	modImplementation("net.fabricmc:fabric-language-kotlin:${providers.gradleProperty("fabric_kotlin_version").get()}")
 
 	if (isLocal) {
+		implementation("io.github.playverse:universal-config") {
+			targetConfiguration = "namedElements"
+			isTransitive = false
+		}
 		implementation("io.github.playverse:universal-nickname") {
 			targetConfiguration = "namedElements"
 			isTransitive = false
@@ -63,6 +67,7 @@ dependencies {
 			isTransitive = false
 		}
 	} else {
+		modImplementation("com.github.playverse-studio:universal-config:${providers.gradleProperty("universal_config_version").get()}")
 		modImplementation("com.github.playverse-studio:universal-nickname:${providers.gradleProperty("universal_nickname_version").get()}")
 		modCompileOnly("com.github.playverse-studio:universal-team:${providers.gradleProperty("universal_team_version").get()}")
 		"modClientCompileOnly"("com.github.playverse-studio:universal-window:${providers.gradleProperty("universal_window_version").get()}") { isTransitive = false }

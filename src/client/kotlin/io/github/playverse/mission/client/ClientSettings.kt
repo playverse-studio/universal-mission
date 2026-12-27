@@ -1,66 +1,59 @@
 package io.github.playverse.mission.client
 
-import com.google.gson.GsonBuilder
-import com.google.gson.JsonParseException
+import com.google.gson.JsonObject
+import com.google.gson.JsonParser
+import io.github.playverse.config.api.Config
+import io.github.playverse.config.api.ConfigSide
 import net.fabricmc.loader.api.FabricLoader
 import org.slf4j.LoggerFactory
-import java.io.IOException
-import kotlin.io.path.createParentDirectories
+import kotlin.io.path.deleteExisting
 import kotlin.io.path.exists
 import kotlin.io.path.readText
-import kotlin.io.path.writeText
 
-internal object ClientSettings {
+internal object ClientSettings : Config("universal_mission", ConfigSide.CLIENT) {
 
-    const val MIN_SIZE = 50
-    const val MAX_SIZE = 200
     const val SIZE_STEP = 10
+    private const val MIN_SIZE = 50
+    private const val MAX_SIZE = 200
 
-    private class Data(@Volatile var hud: Boolean = true, @Volatile var hudSize: Int = 100, @Volatile var screenSize: Int = 100)
-
-    private val LOGGER = LoggerFactory.getLogger("universal_mission")
-    private val GSON = GsonBuilder().setPrettyPrinting().create()
-    private val file = FabricLoader.getInstance().configDir.resolve("universal_mission-client.json")
-    private val data = load()
-
-    var isHudEnabled: Boolean
-        get() = data.hud
-        set(value) {
-            data.hud = value
-            save()
-        }
+    var isHudEnabled by toggle("hud.enabled", true)
 
     /** Percent of the normal size. */
+    private val hudSizeOption = number("hud.size", 100, MIN_SIZE, MAX_SIZE, SIZE_STEP)
+    val personalColor by color("hud.personal_color", 0x7FE3A1)
+    val teamColor by color("hud.team_color", 0x7CC4FF)
+
+    /** Percent of the normal size. */
+    private val screenSizeOption = number("window.size", 100, MIN_SIZE, MAX_SIZE, SIZE_STEP)
+
     var hudSize: Int
-        get() = data.hudSize.coerceIn(MIN_SIZE, MAX_SIZE)
+        get() = hudSizeOption.value
         set(value) {
-            data.hudSize = value.coerceIn(MIN_SIZE, MAX_SIZE)
-            save()
+            hudSizeOption.value = value.coerceIn(MIN_SIZE, MAX_SIZE)
         }
 
-    /** Percent of the normal size. */
     var screenSize: Int
-        get() = data.screenSize.coerceIn(MIN_SIZE, MAX_SIZE)
+        get() = screenSizeOption.value
         set(value) {
-            data.screenSize = value.coerceIn(MIN_SIZE, MAX_SIZE)
-            save()
+            screenSizeOption.value = value.coerceIn(MIN_SIZE, MAX_SIZE)
         }
 
-    private fun load(): Data = try {
-        if (file.exists()) GSON.fromJson(file.readText(), Data::class.java) ?: Data() else Data()
-    } catch (e: IOException) {
-        LOGGER.warn("Could not read {}", file, e)
-        Data()
-    } catch (e: JsonParseException) {
-        LOGGER.warn("Could not read {}", file, e)
-        Data()
+    init {
+        importOldFile()
     }
 
-    @Synchronized
-    private fun save() = try {
-        file.createParentDirectories()
-        file.writeText(GSON.toJson(data))
-    } catch (e: IOException) {
-        LOGGER.warn("Could not save {}", file, e)
+    /** Version 1.0.0 had a file of its own. */
+    private fun importOldFile() {
+        val file = FabricLoader.getInstance().configDir.resolve("universal_mission-client.json")
+        if (!file.exists()) return
+        try {
+            val old = JsonParser.parseString(file.readText()) as? JsonObject ?: return
+            old.get("hud")?.let { isHudEnabled = it.asBoolean }
+            old.get("hudSize")?.let { hudSize = it.asInt }
+            old.get("screenSize")?.let { screenSize = it.asInt }
+            file.deleteExisting()
+        } catch (e: Exception) {
+            LoggerFactory.getLogger("universal_mission").warn("Could not import {}", file, e)
+        }
     }
 }

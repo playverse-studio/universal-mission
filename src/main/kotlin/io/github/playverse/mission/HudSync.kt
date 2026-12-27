@@ -24,7 +24,6 @@ internal object HudSync {
         var lastSent: List<HudPayload.Entry>? = null
     }
 
-    private const val SIZE = 5
     private const val INTERVAL_TICKS = 10
     private const val COMPLETED_TICKS = 80
 
@@ -65,7 +64,7 @@ internal object HudSync {
                 compareByDescending<Pair<Mission<*>, MissionView>> { (mission, _) -> watcher.completedAt[mission.id] ?: watcher.advancedAt[mission.id] ?: 0 }
                     .thenByDescending { (mission, view) -> view.progress.toDouble() / mission.count }
             )
-            .take(SIZE)
+            .take(MissionConfig.hudEntries)
             .map { (mission, view) ->
                 HudPayload.Entry(
                     mission.name, mission.objective, mission.description, mission.rewards.mapNotNull { it.describe() },
