@@ -3,7 +3,7 @@
 		"translate": "universal_mission.editor.title"
 	},
 	"style": "material",
-	"width": 880,
+	"width": 940,
 	"height": 500,
 	"padding": 12,
 	"content": {
@@ -17,7 +17,7 @@
 				"children": [
 					{
 						"type": "column",
-						"width": 232,
+						"width": 292,
 						"align": "fill",
 						"gap": 8,
 						"children": [

@@ -13,6 +13,7 @@ import io.github.playverse.mission.network.OpenEditorPayload
 import io.github.playverse.mission.network.SaveMissionPayload
 import io.github.playverse.mission.network.SuggestPayload
 import io.github.playverse.mission.network.SuggestionsPayload
+import io.github.playverse.mission.network.SwitchPayload
 import io.github.playverse.window.api.Dialogs
 import io.github.playverse.window.api.WidgetTypes
 import io.github.playverse.window.api.Window
@@ -73,15 +74,18 @@ internal object MissionEditor {
     }
 
     private fun showSources() {
-        window?.set("sources", SourceList(editor.sources, draft?.id) { source ->
+        window?.set("sources", SourceList(editor.sources, draft?.id, { source ->
             Minecraft.getInstance().execute { if (source.id != draft?.id) unlessDirty { show(source) } }
-        })
+        }, { source, folder, isEnabled ->
+            Minecraft.getInstance().execute { send(SwitchPayload(source?.id, folder, isEnabled)) }
+        }))
     }
 
     /** Shows the form for [source], or for a new mission. */
     private fun show(source: MissionSource?) {
         val window = window ?: return
-        val draft = MissionDraft(editor, source?.id, source?.let { parse(it.json) } ?: MissionForm.newMission(), ::onEdit)
+        val folder = source?.folder ?: editor.sources.find { it.id == this.draft?.id }?.folder.orEmpty()
+        val draft = MissionDraft(editor, source?.id, source?.let { parse(it.json) } ?: MissionForm.newMission(folder), folder, ::onEdit)
         this.draft = draft
         isDirty = false
         window["form"] = draft

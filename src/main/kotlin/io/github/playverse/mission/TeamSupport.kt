@@ -16,6 +16,8 @@ internal object TeamSupport {
 
     fun teamOf(player: UUID): MissionOwner.Team? = Teams.of(player)?.let { MissionOwner.Team(it.name) }
 
+    fun names(): List<String> = Teams.all.map { it.name }
+
     fun members(team: String): List<UUID> = Teams.get(team)?.members?.map { it.uuid }.orEmpty()
 
     fun displayName(team: String): Component = Teams.get(team)?.coloredName() ?: Component.literal(team)

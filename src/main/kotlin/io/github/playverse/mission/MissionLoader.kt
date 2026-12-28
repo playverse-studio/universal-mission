@@ -6,6 +6,7 @@ import io.github.playverse.mission.api.Mission
 import io.github.playverse.mission.api.MissionScope
 import io.github.playverse.mission.api.MissionType
 import io.github.playverse.mission.api.MissionTypes
+import io.github.playverse.mission.api.Missions
 import io.github.playverse.mission.api.Reward
 import io.github.playverse.mission.api.RewardTypes
 import io.github.playverse.mission.network.MissionSource
@@ -52,8 +53,9 @@ internal object MissionLoader {
         val custom = customFiles(server).mapValues { (_, file) -> runCatching { file.readText() } }
         return (packs + custom).toSortedMap().map { (id, text) ->
             val mission = text.mapCatching { parse(id, GsonHelper.parse(it), server.registryAccess()) }
+            val folder = text.mapCatching { folder(id, GsonHelper.parse(it)) }.getOrDefault(MissionFolders.defaultFor(id))
             val error = mission.exceptionOrNull()?.let { it.message ?: it.toString() }
-            Loaded(MissionSource(id, text.getOrDefault(""), id in custom, id in packs, error), mission.getOrNull())
+            Loaded(MissionSource(id, text.getOrDefault(""), id in custom, id in packs, error, folder, Missions.isEnabled(id, folder)), mission.getOrNull())
         }
     }
 
@@ -123,11 +125,14 @@ internal object MissionLoader {
         require(type !== MissionTypes.STAT || targets.isNotEmpty()) { "STAT missions need a target" }
         val matchers = targets.map(type::matcher)
         return Mission(
-            id, GsonHelper.getAsString(json, "name"), GsonHelper.getAsString(json, "description", "").orEmpty(), scope, type,
+            id, folder(id, json), GsonHelper.getAsString(json, "name"), GsonHelper.getAsString(json, "description", "").orEmpty(), scope, type,
             objective(typeId, targets.map(type::describeTarget), distinct, members), count, members, distinct,
             GsonHelper.getAsBoolean(json, "hidden", false), repeatable, rewards, matchers
         )
     }
+
+    private fun folder(id: ResourceLocation, json: JsonObject) =
+        if (json.has("folder")) MissionFolders.normalize(GsonHelper.getAsString(json, "folder")) else MissionFolders.defaultFor(id)
 
     private fun objective(typeId: String, targets: List<Component>, distinct: Boolean, members: Int): Component {
         var text = action(typeId, targets)

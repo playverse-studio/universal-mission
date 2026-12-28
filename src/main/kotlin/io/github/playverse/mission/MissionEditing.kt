@@ -10,6 +10,7 @@ import io.github.playverse.mission.network.OpenEditorPayload
 import io.github.playverse.mission.network.SaveMissionPayload
 import io.github.playverse.mission.network.SuggestPayload
 import io.github.playverse.mission.network.SuggestionsPayload
+import io.github.playverse.mission.network.SwitchPayload
 import io.github.playverse.mission.network.bestMatches
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking
@@ -29,6 +30,7 @@ internal object MissionEditing {
         PayloadTypeRegistry.playC2S().register(SaveMissionPayload.TYPE, SaveMissionPayload.CODEC)
         PayloadTypeRegistry.playC2S().register(DeleteMissionPayload.TYPE, DeleteMissionPayload.CODEC)
         PayloadTypeRegistry.playC2S().register(SuggestPayload.TYPE, SuggestPayload.CODEC)
+        PayloadTypeRegistry.playC2S().register(SwitchPayload.TYPE, SwitchPayload.CODEC)
 
         receive(OpenEditorPayload.TYPE) { player, _ -> open(player) }
         receive(SaveMissionPayload.TYPE) { player, payload ->
@@ -36,6 +38,13 @@ internal object MissionEditing {
         }
         receive(DeleteMissionPayload.TYPE) { player, payload ->
             edit(player, payload.id, true) { MissionLoader.delete(player.server, payload.id) }
+        }
+        receive(SwitchPayload.TYPE) { player, payload ->
+            val mission = payload.mission
+            if (mission != null) Missions.setEnabled(mission, payload.isEnabled)
+            else if (':' !in payload.folder) Missions.setFolderEnabled(payload.folder, payload.isEnabled)
+            UniversalMission.LOGGER.info("{} turned {} {}", player.scoreboardName, mission ?: "folder '${payload.folder}'", if (payload.isEnabled) "on" else "off")
+            sendSources(player, false)
         }
         receive(SuggestPayload.TYPE) { player, payload ->
             val targets = MissionTypes.get(payload.type)?.suggestTargets() ?: emptyList()

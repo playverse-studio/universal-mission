@@ -40,6 +40,8 @@
 	"universal_mission.editor.unsaved": "Discard your unsaved changes?",
 	"universal_mission.editor.id": "Mission ID (lowercase letters, digits, _ . - /)",
 	"universal_mission.editor.name": "Name",
+	"universal_mission.editor.folder": "Folder (such as Part 1/Catching)",
+	"universal_mission.editor.error.folder": "A folder name cannot contain ':'.",
 	"universal_mission.editor.description": "Description",
 	"universal_mission.editor.scope": "Scope",
 	"universal_mission.editor.type": "Type",

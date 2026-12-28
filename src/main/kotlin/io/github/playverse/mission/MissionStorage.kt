@@ -20,6 +20,9 @@ internal class MissionStorage(server: MinecraftServer) {
         val points: MutableMap<String, Long> = linkedMapOf(),
         val progress: MutableMap<String, MutableMap<String, Int>> = linkedMapOf(),
         val seen: MutableMap<String, MutableMap<String, MutableSet<String>>> = linkedMapOf(),
+        /** How much each player did for a team mission that is not completed yet. */
+        val shares: MutableMap<String, MutableMap<String, MutableMap<UUID, Int>>> = linkedMapOf(),
+        val switches: MutableMap<String, Boolean> = linkedMapOf(),
         val completed: MutableMap<String, MutableSet<String>> = linkedMapOf(),
         val pending: MutableMap<UUID, MutableList<String>> = linkedMapOf(),
         val names: MutableMap<UUID, String> = linkedMapOf()

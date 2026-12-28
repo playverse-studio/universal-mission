@@ -41,6 +41,11 @@ internal class MissionForm(private val context: Context, private val draft: Miss
         onEdit()
         if (it.isBlank()) suggestions.removeAllViews() else MissionEditor.suggest(string("type"), it)
     }
+    private val folders = FlowLayout(context, view.dp(8))
+    private val folderField = TextField(context, text("folder"), draft.folder) {
+        set("folder", it)
+        showFolders()
+    }
     private val members = context.column()
     private val rewards = context.column()
     private val brokenRewards = mutableSetOf<JsonObject>()
@@ -50,6 +55,9 @@ internal class MissionForm(private val context: Context, private val draft: Miss
         if (id != null) idField.setEnabled(false)
         add(idField.view, 0)
         add(TextField(context, text("name"), string("name")) { set("name", it) }.view)
+        add(folderField.view)
+        add(folders, 8)
+        showFolders()
         add(TextField(context, text("description"), string("description")) { if (it.isEmpty()) remove("description") else set("description", it) }.view)
 
         val scopes = if (editor.hasTeams) listOf("PERSONAL", "TEAM", "COOP") else listOf("PERSONAL")
@@ -94,6 +102,7 @@ internal class MissionForm(private val context: Context, private val draft: Miss
             ?: throw InvalidInput(text("error.id"))
         if (id == null && editor.sources.any { it.id == newId }) throw InvalidInput(text("error.exists"))
         if (string("name").isBlank()) throw InvalidInput(text("error.name"))
+        if (':' in string("folder")) throw InvalidInput(text("error.folder"))
         if (!isPositive(json, "count")) throw InvalidInput(text("error.count"))
         if (string("scope") == "COOP" && (string("members").toIntOrNull() ?: 0) <= 0) throw InvalidInput(text("error.members"))
         if (brokenRewards.isNotEmpty()) throw InvalidInput(text("error.json"))
@@ -112,6 +121,18 @@ internal class MissionForm(private val context: Context, private val draft: Miss
     }
 
     private fun onEdit() = draft.onEdit(draft)
+
+    /** Offers existing folders, best while the field is still short. */
+    private fun showFolders() {
+        folders.removeAllViews()
+        val typed = folderField.text.trim()
+        val matches = editor.sources.map { it.folder }.distinct().filter { it.isNotEmpty() && it != typed && it.contains(typed, true) }.sorted()
+        for (folder in matches.take(MAX_FOLDERS)) folders.addView(context.chip(folder) {
+            folderField.replace(folder)
+            set("folder", folder)
+            showFolders()
+        })
+    }
 
     private fun toggle(key: String): View {
         val row = context.row()
@@ -312,10 +333,12 @@ internal class MissionForm(private val context: Context, private val draft: Miss
     }
 
     companion object {
+        private const val MAX_FOLDERS = 6
         private val AMOUNT_REWARDS = setOf("LEVEL", "EXPERIENCE", "POINT")
 
-        fun newMission() = JsonObject().also {
+        fun newMission(folder: String) = JsonObject().also {
             it.addProperty("name", "")
+            it.addProperty("folder", folder)
             it.addProperty("scope", "PERSONAL")
             it.addProperty("type", "BLOCK_BREAK")
             it.addProperty("count", 10)

@@ -40,6 +40,8 @@
 	"universal_mission.editor.unsaved": "저장하지 않은 변경을 버릴까요?",
 	"universal_mission.editor.id": "미션 ID (소문자, 숫자, _ . - /)",
 	"universal_mission.editor.name": "이름",
+	"universal_mission.editor.folder": "폴더 (예: 1부/포획, 비우면 맨 위)",
+	"universal_mission.editor.error.folder": "폴더 이름에는 ':'을 쓸 수 없습니다.",
 	"universal_mission.editor.description": "설명",
 	"universal_mission.editor.scope": "진행 방식",
 	"universal_mission.editor.type": "미션 종류",

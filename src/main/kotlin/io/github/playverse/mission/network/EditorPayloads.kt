@@ -20,9 +20,10 @@ const val MAX_EDIT_BYTES = 30000
  *
  * @property isCustom whether it is saved in the world folder and can be deleted
  * @property isInPack whether a data pack has a mission with this ID
+ * @property folder the path of its folder, or an empty string
  * @property error why the mission was not loaded, or `null` if it is valid
  */
-data class MissionSource(val id: ResourceLocation, val json: String, val isCustom: Boolean, val isInPack: Boolean, val error: String?)
+data class MissionSource(val id: ResourceLocation, val json: String, val isCustom: Boolean, val isInPack: Boolean, val error: String?, val folder: String, val isEnabled: Boolean)
 
 data class EditorPayload(
     val open: Boolean, val hasTeams: Boolean, val missionTypes: List<String>, val rewardTypes: List<String>, val sources: List<MissionSource>
@@ -38,10 +39,12 @@ data class EditorPayload(
             buf.writeBoolean(value.isCustom)
             buf.writeBoolean(value.isInPack)
             buf.writeNullable(value.error) { target, error -> target.writeUtf(error, MAX_JSON_LENGTH) }
+            buf.writeUtf(value.folder)
+            buf.writeBoolean(value.isEnabled)
         }, { buf ->
             MissionSource(
                 buf.readResourceLocation(), buf.readUtf(MAX_JSON_LENGTH), buf.readBoolean(), buf.readBoolean(),
-                buf.readNullable { it.readUtf(MAX_JSON_LENGTH) }
+                buf.readNullable { it.readUtf(MAX_JSON_LENGTH) }, buf.readUtf(), buf.readBoolean()
             )
         })
         val CODEC: StreamCodec<RegistryFriendlyByteBuf, EditorPayload> = StreamCodec.composite(
@@ -114,6 +117,21 @@ data class DeleteMissionPayload(val id: ResourceLocation) : CustomPacketPayload 
         val TYPE = type<DeleteMissionPayload>("delete")
         val CODEC: StreamCodec<RegistryFriendlyByteBuf, DeleteMissionPayload> =
             StreamCodec.composite(ResourceLocation.STREAM_CODEC, DeleteMissionPayload::id, ::DeleteMissionPayload)
+    }
+}
+
+/** Turns a mission on or off, or everything in a folder if [mission] is `null`. */
+data class SwitchPayload(val mission: ResourceLocation?, val folder: String, val isEnabled: Boolean) : CustomPacketPayload {
+
+    override fun type(): CustomPacketPayload.Type<SwitchPayload> = TYPE
+
+    companion object {
+        val TYPE = type<SwitchPayload>("switch")
+        val CODEC: StreamCodec<RegistryFriendlyByteBuf, SwitchPayload> = StreamCodec.of({ buf, value ->
+            buf.writeNullable(value.mission) { target, id -> target.writeResourceLocation(id) }
+            buf.writeUtf(value.folder)
+            buf.writeBoolean(value.isEnabled)
+        }, { buf -> SwitchPayload(buf.readNullable { it.readResourceLocation() }, buf.readUtf(), buf.readBoolean()) })
     }
 }
 

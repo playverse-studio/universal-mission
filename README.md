@@ -4,6 +4,8 @@
 
 - 미션은 게임 안의 에디터나 데이터팩 JSON으로 만듭니다.
 - 개인, 팀 미션 외에 팀원 여러 명이 각각 달성해야 하는 협력 미션을 만들 수 있습니다.
+- 미션을 폴더로 묶고, 폴더째로 켜고 끌 수 있습니다.
+- 누가 무엇을 완료했고 몇 점을 기여했는지 기록합니다. 잘못된 완료는 취소할 수 있습니다.
 - 미션 종류와 보상 종류는 다른 모드가 코드로 등록할 수 있습니다.
 - [Universal Nickname](https://github.com/playverse-studio/universal-nickname), [Universal Config](https://github.com/playverse-studio/universal-config), Fabric Language Kotlin이 필요합니다.
 - [Universal Team](https://github.com/playverse-studio/universal-team)은 선택입니다. 없으면 개인 미션만 작동합니다.
@@ -49,6 +51,7 @@
 | 항목 | 설명 | 기본값 |
 |---|---|---|
 | `name` | 표시할 이름 | 필수 |
+| `folder` | 폴더 경로. 예: `1부/포획` | 파일이 들어 있는 폴더 |
 | `description` | 미션 화면에 보여줄 설명 | 없음 |
 | `scope` | `PERSONAL`(개인), `TEAM`(팀원이 진행도 공유) | `PERSONAL` |
 | `type` | 미션 종류 | 필수 |
@@ -94,6 +97,31 @@
 
 완료하면 플레이어 주변에 파티클과 폭죽이 나옵니다. 폭죽은 피해를 주지 않고, 반복 미션은 폭죽 없이 파티클만 나옵니다.
 
+## 폴더
+
+미션은 파일처럼 폴더에 넣습니다. 에디터의 `폴더` 칸에 `1부/포획`처럼 쓰면 `1부` 안에 `포획` 폴더가 생깁니다. 이름에 `:`은 쓸 수 없습니다.
+
+에디터 목록의 스위치나 `/missions on`, `/missions off`로 켜고 끕니다.
+
+- 폴더를 켜거나 끄면 안에 있는 폴더와 미션이 모두 바뀝니다. 그 뒤에 미션 하나만 따로 바꿀 수도 있습니다.
+- 꺼진 폴더에 새로 만든 미션은 꺼진 채로 시작합니다. 다음에 쓸 미션을 미리 만들어 둘 때 씁니다.
+- 꺼진 미션은 플레이어에게 보이지 않고 진행되지 않습니다. 그동안의 진행도와 포인트는 남습니다.
+
+## 기록과 기여도
+
+완료와 포인트 변화를 모두 `<월드>/universal_mission/log.jsonl`에 바로 기록합니다. 포인트와 완료 여부는 1초 안에, 진행도는 30초마다 저장하므로 서버가 갑자기 꺼져도 거의 남습니다.
+
+팀 포인트의 기여도는 이렇게 나눕니다.
+
+| 미션 | 기여도 |
+|---|---|
+| 개인 미션 (포인트가 팀에 쌓일 때) | 완료한 사람이 전부 |
+| 팀 미션 | 각자 진행한 양에 비례 |
+| 협력 미션 | 완료 때까지 달성한 팀원이 똑같이 |
+| 관리자가 준 포인트 | 아무에게도 안 줌 |
+
+기록을 취소하면 포인트가 돌아가고 그 미션을 다시 할 수 있습니다. 이미 받은 아이템과 경험치는 회수하지 않습니다.
+
 ## HUD
 
 화면 오른쪽에 진행 중인 미션을 최대 5개(서버 설정에서 1~10개로 변경), 화면 높이에 맞는 만큼 보여줍니다. 최근에 진행한 미션이 맨 위에 오고 설명과 보상까지 나옵니다. 나머지는 할 일과 진행도만 나옵니다. 막대 색은 개인 미션이 초록색, 팀 미션이 하늘색이고 설정에서 바꿀 수 있습니다. 서버가 스코어보드 사이드바를 쓰면 그 위나 아래로 비켜납니다.
@@ -119,15 +147,21 @@
 
 ## 명령어
 
-`/missions` 대신 `/미션`도 쓸 수 있습니다.
-
 | 명령어 | 설명 |
 |---|---|
 | `/missions` | 미션 화면 열기 (`G` 키로도 열림) |
 | `/missions rank` | 개인, 팀 포인트 순위 |
 | `/missions edit` | 미션 에디터 열기 (관리자) |
 | `/missions reset <미션>` | 미션 하나 초기화 (관리자) |
-| `/missions resetall` | 모든 진행도와 포인트 초기화 (관리자) |
+| `/missions resetall` | 모든 진행도, 포인트, 기록 초기화. 기록 파일은 다른 이름으로 남음 (관리자) |
+| `/missions tree` | 폴더와 미션 목록, 켜고 끄기 (관리자) |
+| `/missions on\|off <폴더 또는 미션 ID>` | 켜기, 끄기. `/`는 전부. (관리자) |
+| `/missions complete <미션> <팀 또는 플레이어>` | 강제 완료하고 보상 주기 (관리자) |
+| `/missions points <팀> <점수> [이유]` | 포인트 더하기. 음수면 빼기 (관리자) |
+| `/missions log`, `/missions log page <쪽>` | 완료와 포인트 기록 (관리자) |
+| `/missions log of <팀 또는 플레이어> [쪽]` | 한 팀이나 한 사람의 기록 (관리자) |
+| `/missions cancel <번호>` | 기록 취소 (관리자) |
+| `/missions contributions [팀]` | 팀원별 기여도 (관리자) |
 
 ## API
 
@@ -160,6 +194,8 @@ RewardTypes.register("HEAL") { json, registries ->
 HUD의 할 일 문구는 `universal_mission.objective.<ID>`(예: `"%s 포획하기"`)에 `MissionType.describeTarget()`이 돌려준 대상 이름을 넣어 만듭니다.
 
 `Missions.hasPersonalPoints = false`로 두면 개인 미션의 포인트도 소속 팀에 쌓이고, 개인 포인트와 순위는 보이지 않습니다. `distinct`를 지원하려면 `DistinctMissionType`을 구현합니다.
+
+`Missions.setFolderEnabled("1부", true)`로 폴더를 켜고, `Missions.records`와 `Missions.getContributions(team)`으로 기록과 기여도를 읽습니다.
 
 `Missions`로 진행도와 포인트를 다루고, `MissionEvents.COMPLETED`로 완료를 감지합니다.
 

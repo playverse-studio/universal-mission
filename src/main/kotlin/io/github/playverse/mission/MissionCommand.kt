@@ -14,29 +14,27 @@ import net.minecraft.commands.arguments.ResourceLocationArgument
 import net.minecraft.network.chat.Component
 import java.util.UUID
 
-private typealias Context = CommandContext<CommandSourceStack>
+internal typealias Context = CommandContext<CommandSourceStack>
 
 internal object MissionCommand {
 
     private const val RANKING_SIZE = 10
 
     fun register(dispatcher: CommandDispatcher<CommandSourceStack>) {
-        for (name in listOf("missions", "미션")) {
-            dispatcher.register(
-                literal(name)
-                    .executes(::list)
-                    .then(literal("rank").executes(::rank))
-                    .then(literal("edit").requires { it.hasPermission(2) }.executes(::edit))
-                    .then(
-                        literal("reset").requires { it.hasPermission(2) }.then(
-                            argument("mission", ResourceLocationArgument.id())
-                                .suggests { _, builder -> SharedSuggestionProvider.suggestResource(Missions.all.map { it.id }, builder) }
-                                .executes(::reset)
-                        )
-                    )
-                    .then(literal("resetall").requires { it.hasPermission(2) }.executes(::resetAll))
+        val root = literal("missions")
+            .executes(::list)
+            .then(literal("rank").executes(::rank))
+            .then(literal("edit").requires { it.hasPermission(2) }.executes(::edit))
+            .then(
+                literal("reset").requires { it.hasPermission(2) }.then(
+                    argument("mission", ResourceLocationArgument.id())
+                        .suggests { _, builder -> SharedSuggestionProvider.suggestResource(Missions.all.map { it.id }, builder) }
+                        .executes(::reset)
+                )
             )
-        }
+            .then(literal("resetall").requires { it.hasPermission(2) }.executes(::resetAll))
+        MissionAdminCommand.addTo(root)
+        dispatcher.register(root)
     }
 
     private fun list(context: Context): Int {

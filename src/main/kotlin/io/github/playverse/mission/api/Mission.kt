@@ -9,6 +9,7 @@ import java.util.function.Predicate
  * A mission loaded from `data/<namespace>/mission/<path>.json` or made in the mission editor.
  *
  * @property id the ID taken from the file's location
+ * @property folder the path of the folder, such as `Part 1/Catching`, or an empty string for the root. See [Missions.setFolderEnabled]
  * @property name the name shown to players
  * @property description a longer explanation shown to players, or an empty string
  * @property scope who works on the mission
@@ -23,6 +24,7 @@ import java.util.function.Predicate
  */
 class Mission<T : Any> internal constructor(
     val id: ResourceLocation,
+    val folder: String,
     val name: String,
     val description: String,
     val scope: MissionScope,

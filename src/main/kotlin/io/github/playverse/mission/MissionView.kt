@@ -10,8 +10,9 @@ import java.util.UUID
 internal data class MissionView(val progress: Int, val finishedMembers: Int, val isCompleted: Boolean) {
 
     companion object {
-        /** Returns `null` if the player cannot work on the mission or must not know about it yet. */
+        /** Returns `null` if the player cannot work on the mission or must not know about it yet, or if it is off. */
         fun of(mission: Mission<*>, player: UUID): MissionView? {
+            if (!Missions.isEnabled(mission)) return null
             val owner = Missions.ownerFor(mission, player) ?: return null
             val isCompleted = Missions.isCompleted(mission, owner)
             val view = if (mission.scope == MissionScope.COOP) {
