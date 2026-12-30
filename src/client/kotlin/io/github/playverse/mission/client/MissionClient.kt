@@ -1,14 +1,12 @@
 package io.github.playverse.mission.client
 
-import net.fabricmc.api.ClientModInitializer
-import net.fabricmc.loader.api.FabricLoader
 
-internal object MissionClient : ClientModInitializer {
+internal object MissionClient {
 
-    override fun onInitializeClient() {
+    fun onInitializeClient() {
         ClientSettings
         MissionHud.register()
-        if (!FabricLoader.getInstance().isModLoaded("universal_window")) return
+        if (!Platform.isLoaded("universal_window")) return
         MissionScreen.register()
         MissionEditor.register()
     }

@@ -11,16 +11,10 @@
 	"environment": "*",
 	"entrypoints": {
 		"main": [
-			{
-				"value": "io.github.playverse.mission.UniversalMission",
-				"adapter": "kotlin"
-			}
+			"io.github.playverse.mission.UniversalMissionFabric"
 		],
 		"client": [
-			{
-				"value": "io.github.playverse.mission.client.MissionClient",
-				"adapter": "kotlin"
-			}
+			"io.github.playverse.mission.client.MissionClientFabric"
 		]
 	},
 	"mixins": [

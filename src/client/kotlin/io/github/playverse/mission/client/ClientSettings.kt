@@ -4,7 +4,6 @@ import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import io.github.playverse.config.api.Config
 import io.github.playverse.config.api.ConfigSide
-import net.fabricmc.loader.api.FabricLoader
 import org.slf4j.LoggerFactory
 import kotlin.io.path.deleteExisting
 import kotlin.io.path.exists
@@ -44,7 +43,7 @@ internal object ClientSettings : Config("universal_mission", ConfigSide.CLIENT) 
 
     /** Version 1.0.0 had a file of its own. */
     private fun importOldFile() {
-        val file = FabricLoader.getInstance().configDir.resolve("universal_mission-client.json")
+        val file = Platform.configDir().resolve("universal_mission-client.json")
         if (!file.exists()) return
         try {
             val old = JsonParser.parseString(file.readText()) as? JsonObject ?: return
